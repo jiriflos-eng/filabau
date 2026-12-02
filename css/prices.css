@@ -1,7 +1,7 @@
 /* Only the price page uses this stylesheet. */
-.price-page .page-head { padding-right:180px; }
+.price-page .page-head { padding-right:280px; }
 .price-page .page-head > :not(.price-olive) { position:relative; }
-.price-olive { position:absolute; width:160px; height:220px; object-fit:contain; right:12px; top:20px; opacity:.34; pointer-events:none; }
+.price-olive { position:absolute; width:clamp(160px,22vw,260px); height:auto; object-fit:contain; right:12px; top:20px; opacity:.65; pointer-events:none; }
 .season-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .season-card { --accent:#24657c; --tint:#edf3f4; padding:30px 24px; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); border-radius:24px; background:linear-gradient(var(--tint),var(--white) 55%); box-shadow:0 10px 24px rgba(11,39,47,.07); text-align:center; display:flex; flex-direction:column; min-width:0; }
 .season-summer { --accent:#89661c; --tint:#f8f0df; }
