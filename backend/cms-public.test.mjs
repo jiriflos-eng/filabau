@@ -28,3 +28,19 @@ test('image frame limits prevent either contain or cover from enlarging source p
   assert.ok(scale<=1+1e-10,`${w}x${h} ${fit}`);
  }
 });
+test('public pages remain Czech for every browser language',()=>{
+ const copy=readFileSync(new URL('../js/i18n.js',import.meta.url),'utf8');
+ for(const language of ['en-US','de-DE','fr-FR','pl-PL','cs-CZ']){
+  const ctx=vm.createContext({navigator:{language,languages:[language]}});
+  vm.runInContext(copy,ctx);
+  assert.equal(vm.runInContext('getLang()',ctx),'cs');
+  assert.equal(vm.runInContext('t("nav_home")',ctx),'Úvod');
+  assert.deepEqual(Array.from(vm.runInContext('Object.keys(I18N)',ctx)),['cs']);
+ }
+});
+test('an older CMS language selection cannot switch public preview out of Czech',()=>{
+ const {ctx}=context();
+ vm.runInContext('window.cmsPreview({cs:{nav_home:"Úvod"},en:{nav_home:"Home"}},"en")',ctx);
+ assert.equal(vm.runInContext('t("nav_home")',ctx),'Úvod');
+ assert.equal(vm.runInContext('document.documentElement.lang',ctx),'cs');
+});

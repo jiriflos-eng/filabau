@@ -1,4 +1,4 @@
-// Public CMS content. Existing bundled translations remain a safe fallback.
+// Public Czech CMS content; bundled Czech copy is the fallback.
 let cmsPublicContent = null;
 let cmsPreviewLanguage = null;
 const cmsOriginalT = t;
@@ -75,7 +75,7 @@ function cmsApplyContent(){
 }
 window.cmsPreview = function(data,lang){
   cmsPublicContent=data;
-  cmsPreviewLanguage=lang;
+  cmsPreviewLanguage="cs";
   cmsApplyContent();
   // Gallery titles are built asynchronously; update their existing text nodes.
   document.querySelectorAll("[data-album-title],[data-album-lead]").forEach(el=>{el.textContent=t(el.dataset.albumTitle||el.dataset.albumLead);});

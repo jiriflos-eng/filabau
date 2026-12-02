@@ -1,6 +1,5 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const LANGS={cs:"Čeština",en:"English",de:"Deutsch",fr:"Français",it:"Italiano",es:"Español",pl:"Polski"};
 const ALBUMS={unas:"U nás",pobliz:"Poblíž",opodal:"Opodál",ruzne:"Různé",filemon:"Studio Filemon",baucis:"Studio Baucis"};
 const PRICE_MONTHS={may:"Květen",jun:"Červen",jul:"Červenec",aug:"Srpen",sep:"Září",oct:"Říjen"};
 const priceKey=k=>typeof k==="string"&&k.startsWith("price:")&&Object.hasOwn(PRICE_MONTHS,k.slice(6));
@@ -10,7 +9,7 @@ const editorSelector="[data-i18n],[data-album-title],[data-album-lead],[data-cms
 let api="",password="",draft=null,uploads=new Map(),dirty=false,busy=false,selectedKey="",textDirty=false,photoBusy=false;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const selectOptions=(el,values)=>{el.replaceChildren(...Object.entries(values).map(([v,l])=>new Option(l,v)));};
-["cms-lang","cms-text-lang","cms-caption-lang"].forEach(id=>selectOptions($(id),LANGS));selectOptions($("cms-album"),ALBUMS);
+selectOptions($("cms-album"),ALBUMS);
 function status(s){$("cms-state").textContent=s;}
 function sync(){
   $("cms-publish").disabled=!dirty||busy||photoBusy||textDirty;
@@ -78,10 +77,10 @@ $("cms-image-drop").ondragover=e=>e.preventDefault();
 $("cms-image-drop").ondrop=e=>{e.preventDefault();uploadPageImage(e.dataTransfer.files[0]);};
 let page=$("cms-page").value;
 $("cms-page").onchange=()=>{if(!discardText()){$("cms-page").value=page;return;}page=$("cms-page").value;closeImage();selectedKey="";$("cms-value").disabled=true;$("cms-value").value="";resetPriceEditor();sync();loadPreview();};
-function loadPreview(){$("cms-preview").src=page+"?cms=editorial-2";}
+function loadPreview(){$("cms-preview").src=page+"?cms=czech-1";}
 function previewApply(){
   const w=$("cms-preview").contentWindow;if(!w||!draft)return;
-  try{w.cmsPreview?.(draft.content,$("cms-lang").value);if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));}catch(e){console.warn("Preview",e);}
+  try{w.cmsPreview?.(draft.content,"cs");if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));}catch(e){console.warn("Preview",e);}
 }
 function pageKeys(doc){
   const nodes=[...doc.querySelectorAll(editorSelector)];
@@ -110,37 +109,35 @@ $("cms-preview").addEventListener("load",async()=>{
   },true);
 });
 $("cms-edit-mode").onchange=()=>{$("cms-preview").contentDocument?.documentElement.classList.toggle("cms-preview-edit",$("cms-edit-mode").checked);};
-$("cms-lang").onchange=()=>{previewApply();};
 function chooseKey(k){
   if(!editableKey(k))return;
   if(!discardText()){$("cms-key").value=selectedKey;return;}
-  closeImage();selectedKey=k;$("cms-key").value=k;$("cms-text-lang").value=$("cms-lang").value;loadText();$(priceKey(k)?"cms-price-value":"cms-value").focus();
+  closeImage();selectedKey=k;$("cms-key").value=k;loadText();$(priceKey(k)?"cms-price-value":"cms-value").focus();
 }
 $("cms-key").onchange=()=>{if($("cms-key").value)chooseKey($("cms-key").value);else $("cms-key").value=selectedKey;};
-let textLang="cs";
+
 function resetPriceEditor(){
   $("cms-editor-title").textContent="Editor obsahu";
-  $("cms-text-lang-label").hidden=false;$("cms-value-label").hidden=false;
+  $("cms-value-label").hidden=false;
   $("cms-price-label").hidden=true;$("cms-price-value").disabled=true;$("cms-price-value").value="";
   $("cms-key-note").textContent="";
 }
 function loadText(){
-  textLang=$("cms-text-lang").value;resetPriceEditor();
+  resetPriceEditor();
   const isPrice=priceKey(selectedKey);
   $("cms-value").disabled=!selectedKey||isPrice;
   if(isPrice){
     $("cms-editor-title").textContent="Editor ceny";
-    $("cms-text-lang-label").hidden=true;$("cms-value-label").hidden=true;
+    $("cms-value-label").hidden=true;
     $("cms-price-label").hidden=false;$("cms-price-value").disabled=false;
     $("cms-price-value").value=draft.content.prices[selectedKey.slice(6)];
-    $("cms-key-note").textContent=PRICE_MONTHS[selectedKey.slice(6)]+" · stejná cena pro všechny jazyky.";
+    $("cms-key-note").textContent=PRICE_MONTHS[selectedKey.slice(6)]+" · cena za noc v eurech.";
   }else{
-    $("cms-value").value=selectedKey?draft.content[textLang][selectedKey]||"":"";
+    $("cms-value").value=selectedKey?draft.content.cs[selectedKey]||"":"";
     $("cms-key-note").textContent=selectedKey?"Klíč: "+selectedKey:"";
   }
   textDirty=false;sync();
 }
-$("cms-text-lang").onchange=()=>{if(!discardText()){$("cms-text-lang").value=textLang;return;}loadText();};
 $("cms-value").oninput=()=>{textDirty=true;sync();};
 $("cms-price-value").oninput=()=>{textDirty=true;sync();};
 $("cms-apply-text").onclick=()=>{
@@ -149,13 +146,13 @@ $("cms-apply-text").onclick=()=>{
     const input=$("cms-price-value"),v=input.valueAsNumber;
     if(!input.value||!input.reportValidity()||!Number.isFinite(v)||v<=0||v>10000||Math.abs(v*100-Math.round(v*100))>1e-7){status("Zadejte platnou cenu v eurech (nejvýše dvě desetinná místa).");return;}
     draft.content.prices[selectedKey.slice(6)]=Math.round(v*100)/100;
-  }else draft.content[textLang][selectedKey]=$("cms-value").value;
+  }else draft.content.cs[selectedKey]=$("cms-value").value;
   textDirty=false;changed();previewApply();
 };
 function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 function button(label,fn,cls=""){const b=element("button",cls,label);b.type="button";b.onclick=()=>{if(!busy&&!photoBusy)fn();};return b;}
 function renderGallery(){
- if(!draft)return;const album=$("cms-album").value,lang=$("cms-caption-lang").value,items=draft.photos[album],grid=$("cms-photo-grid");
+ if(!draft)return;const album=$("cms-album").value,items=draft.photos[album],grid=$("cms-photo-grid");
  $("cms-gallery-count").textContent=items.length+" fotografií · "+items.filter(p=>!p.hidden).length+" viditelných · "+uploads.size+" nových v konceptu";
  grid.replaceChildren();
  items.forEach((p,index)=>{
@@ -165,7 +162,7 @@ function renderGallery(){
   card.ondrop=e=>{if(!e.dataTransfer.types.includes("application/x-filabau-photo"))return;e.preventDefault();e.stopPropagation();if(busy||photoBusy||e.dataTransfer.getData("application/x-filabau-photo")!==album)return;const from=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(from)&&from>=0&&from<items.length&&from!==index){items.splice(index,0,items.splice(from,1)[0]);changed();renderGallery();}};
   const image=element("img");image.src=uploads.has(p.path)?"data:image/jpeg;base64,"+uploads.get(p.path):p.path;image.alt=p.caption;image.loading="lazy";card.append(image);
   const body=element("div","cms-photo-body"),meta=element("div","cms-photo-meta",(p.hidden?"Skryto · ":"")+p.path.split("/").pop());body.append(meta);
-  const label=element("label","","Popisek · "+LANGS[lang]);const input=element("textarea");input.rows=3;input.maxLength=5000;input.value=lang==="cs"?p.caption:p.captions[lang]??"";input.placeholder=lang==="cs"?"Popisek fotografie":"Prázdné = použije český popisek";input.oninput=()=>{if(lang==="cs")p.caption=input.value;else if(input.value)p.captions[lang]=input.value;else delete p.captions[lang];changed();};label.append(input);body.append(label);
+  const label=element("label","","Popisek fotografie");const input=element("textarea");input.rows=3;input.maxLength=5000;input.value=p.caption;input.placeholder="Popisek fotografie";input.oninput=()=>{p.caption=input.value;changed();};label.append(input);body.append(label);
   const actions=element("div","cms-photo-actions");
   const move=delta=>{const n=index+delta;if(n<0||n>=items.length)return;[items[index],items[n]]=[items[n],items[index]];changed();renderGallery();};
   const up=button("↑",()=>move(-1));up.setAttribute("aria-label","Posunout výše");up.disabled=index===0;
@@ -178,7 +175,7 @@ function renderGallery(){
  });
 }
 function pruneUploads(){const used=new Set([...Object.values(draft.photos).flat().map(p=>p.path),...Object.values(draft.images||{}).map(p=>p.path)]);for(const k of uploads.keys())if(!used.has(k))uploads.delete(k);}
-$("cms-album").onchange=renderGallery;$("cms-caption-lang").onchange=renderGallery;
+$("cms-album").onchange=renderGallery;
 $("cms-add-photo").onclick=()=>$("cms-files").click();$("cms-drop").onclick=()=>$("cms-files").click();$("cms-drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("cms-files").click();}};
 $("cms-files").onchange=e=>{const files=[...e.target.files];e.target.value="";addFiles(files,$("cms-album").value);};
 $("cms-drop").ondragover=e=>{e.preventDefault();$("cms-drop").classList.add("drag");};$("cms-drop").ondragleave=()=>$("cms-drop").classList.remove("drag");$("cms-drop").ondrop=e=>{e.preventDefault();$("cms-drop").classList.remove("drag");addFiles([...e.dataTransfer.files],$("cms-album").value);};
