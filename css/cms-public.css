@@ -124,3 +124,14 @@
 
 .cms-home #jmeno-domu .split { align-items:start; }
 .cms-home #jmeno-domu .yt + .yt { margin-top:20px; }
+
+/* Studio photographs use the same standalone rounded treatment on both pages. */
+:is(.cms-home,.content-page) .studios .card {
+  background:transparent; border:0; overflow:visible; box-shadow:none; filter:none;
+}
+:is(.cms-home,.content-page) .studios .card .cms-photo-frame.media {
+  border-radius:24px; overflow:hidden; clip-path:none;
+  box-shadow:0 18px 36px -10px rgba(11,39,47,.32),0 5px 12px rgba(11,39,47,.12);
+}
+:is(.cms-home,.content-page) .studios .cms-photo-frame > img { border-radius:inherit; }
+:is(.cms-home,.content-page) .studios .card .body { padding:28px 0 0; }
