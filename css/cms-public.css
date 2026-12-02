@@ -70,7 +70,7 @@
   -webkit-text-stroke:0; text-shadow:0 2px 12px rgba(0,0,0,.35);
 }
 .cms-home .notice-sec,.cms-home #kontakt { background:transparent; }
-.cms-home .hero-stage::after { background:rgba(11,39,47,.22); }
+.cms-home .hero-stage::after { background:rgba(11,39,47,.38); }
 .cms-home .notice-sec,.cms-home #kontakt {
   width:100vw; max-width:none; left:50%; transform:translateX(-50%);
 }
@@ -170,7 +170,7 @@ html:has(body.cms-home) { overflow-x:clip; }
 .content-page .editorial-photo > img { border-radius:inherit; }
 .content-page .story-frame:has(iframe) { clip-path:none; border-radius:24px; box-shadow:0 12px 30px rgba(11,39,47,.12); }
 .cms-home .prose h2,.cms-home .section-head h2 { text-wrap:balance; }
-.cms-home #kontakt .contact-card { padding:24px; border:1px solid rgba(255,255,255,.28); border-radius:20px; background:rgba(11,39,47,.52); }
+.cms-home #kontakt .contact-card { padding:24px; border:1px solid rgba(255,255,255,.34); border-radius:20px; background:rgba(11,39,47,.68); }
 :is(.cms-home,.content-page) a:focus-visible,:is(.cms-home,.content-page) button:focus-visible { outline:3px solid var(--aqua); outline-offset:4px; }
 @media(max-width:800px){
  .content-page .price-layout { grid-template-columns:minmax(0,1fr); gap:28px; }
