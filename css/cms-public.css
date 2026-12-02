@@ -69,8 +69,7 @@
 .cms-home #kontakt .section-head h2,.cms-home #kontakt .muted,.cms-home #kontakt .contact-card {
   -webkit-text-stroke:0; text-shadow:0 2px 12px rgba(0,0,0,.35);
 }
-.cms-home .notice-sec { background:linear-gradient(180deg,rgba(11,39,47,0) 0%,rgba(11,39,47,.26) 14%,rgba(11,39,47,.26) 86%,rgba(11,39,47,0) 100%); }
-.cms-home #kontakt { background:rgba(11,39,47,.26); }
+.cms-home .notice-sec,.cms-home #kontakt { background:transparent; }
 .cms-home .notice-sec,.cms-home #kontakt {
   width:100vw; max-width:none; left:50%; transform:translateX(-50%);
 }
