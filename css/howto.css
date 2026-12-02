@@ -30,6 +30,6 @@
 /* Mobile headers keep the art large and layered behind the copy. */
 @media(max-width:700px) {
  .howto-page .page-head { min-height:0; padding:26px; }
- .travel-illustration { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.24; object-fit:contain; object-position:right bottom; }
+ .travel-illustration { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.48; -webkit-mask-image:none; mask-image:none; filter:drop-shadow(0 1px 1px rgba(16,36,59,.12)); object-fit:contain; object-position:right bottom; }
  .howto-page .page-head > :not(:is(.travel-illustration)) { position:relative; z-index:1; }
 }
