@@ -58,10 +58,8 @@
   transform:none; will-change:auto; object-fit:cover;
 }
 .cms-home .beach-layout { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:48px; }
-.beach-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; }
+.beach-pair { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; width:100%; max-width:480px; justify-self:center; align-items:start; }
 .beach-pair figure { margin:0; min-width:0; }
-.beach-pair figure:nth-child(2) { margin-top:56px; }
-.beach-pair figcaption { margin-top:12px; color:var(--sea); font-size:.95rem; }
 .cms-home .card .media { border-radius:0; }
 .cms-home .card .body { padding:clamp(20px,3vw,30px); }
 .cms-home .tag { font-size:.8rem; letter-spacing:.06em; }
@@ -90,9 +88,7 @@
  .cms-home .fact { padding:14px 12px; font-size:.9rem; }
  .cms-home .hero-meta { gap:16px 24px; }
  .cms-home .hero-inner { padding-top:calc(var(--nav) + 32px); }
- .beach-pair { gap:12px; }
- .beach-pair figure:nth-child(2) { margin-top:28px; }
- .beach-pair figcaption { font-size:.875rem; }
+ .beach-pair { gap:24px; }
  .cms-home .notice-sec,.cms-home #kontakt { padding:56px 0; }
 }
 @media(prefers-reduced-motion:reduce){
