@@ -140,3 +140,40 @@
 .content-page .route { padding:clamp(22px,3vw,36px); }
 .content-page .route + .route { margin-top:24px; }
 .content-page .route > :last-child { margin-bottom:0; }
+
+/* Shared editorial rhythm across the public content pages. */
+.content-page .page-head h1 { text-wrap:balance; }
+.content-page .route p,.content-page .route .list { max-width:76ch; }
+.content-page .route h3 { margin-top:28px; }
+.content-page .nums { margin:20px 0 32px; }
+.content-page .nums > div { padding:20px; }
+.content-page .nums b { margin-bottom:6px; }
+.content-page .equip { column-gap:40px; margin-bottom:40px; }
+.content-page .equip li { padding-block:10px; border-bottom:1px solid rgba(18,58,70,.1); }
+.content-page .ggrid { gap:16px; }
+.content-page .gitem figcaption { margin-top:0; }
+.content-page .filter { min-height:44px; }
+.content-page .price-layout { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; gap:40px; }
+.content-page .price-table { width:100%; }
+.content-page .price-table th:last-child,.content-page .price-table td:last-child { text-align:right; }
+.content-page .price-table .mid { color:#876716; }
+.content-page .editorial-photo {
+ position:relative; width:100%; max-width:var(--cms-photo-max,100%); aspect-ratio:4/3;
+ border-radius:24px; overflow:hidden; background:var(--sand);
+ box-shadow:0 18px 36px -10px rgba(11,39,47,.24),0 5px 12px rgba(11,39,47,.1);
+}
+.content-page .editorial-photo > img { border-radius:inherit; }
+.content-page .story-frame:has(iframe) { clip-path:none; border-radius:24px; box-shadow:0 12px 30px rgba(11,39,47,.12); }
+.cms-home .prose h2,.cms-home .section-head h2 { text-wrap:balance; }
+.cms-home #kontakt .contact-card { padding:24px; border:1px solid rgba(255,255,255,.2); border-radius:20px; background:rgba(11,39,47,.28); }
+:is(.cms-home,.content-page) a:focus-visible,:is(.cms-home,.content-page) button:focus-visible { outline:3px solid var(--aqua); outline-offset:4px; }
+@media(max-width:800px){
+ .content-page .price-layout { grid-template-columns:minmax(0,1fr); gap:28px; }
+ .content-page .with-photo { gap:24px; }
+}
+@media(max-width:600px){
+ .content-page .ggrid { gap:12px; }
+ .content-page .gitem figcaption { padding:10px; overflow-wrap:anywhere; }
+ .cms-home section[id] { padding-block:52px; }
+ .cms-home .section-head { margin-bottom:28px; }
+}
