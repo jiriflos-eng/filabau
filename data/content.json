@@ -166,7 +166,11 @@
     "fact_tavern_value": "80 m",
     "fact_price_value": "50–60 €",
     "beach_organized_caption": "Pláž s lehátky",
-    "beach_natural_caption": "Klid pod útesem"
+    "beach_natural_caption": "Klid pod útesem",
+    "price_season_low": "Vedlejší sezóna",
+    "price_season_summer": "Letní sezóna",
+    "price_season_peak": "Hlavní sezóna",
+    "price_unit": "za studio / noc"
   },
   "en": {
     "ac": "Air conditioning 4 € / day.",

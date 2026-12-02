@@ -21,8 +21,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,480;9..144,600&family=Outfit:wght@360;500;650&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/cms-public.css?v=design-review-1" />
+  <link rel="stylesheet" href="css/prices.css?v=1" />
 </head>
-<body class="content-page">
+<body class="content-page price-page">
   <header class="nav solid">
     <a class="brand" href="index.html">
       <img src="favicon.svg" width="34" height="34" alt="" />
@@ -34,32 +35,39 @@
   <main class="cal-page">
     <div class="wrap">
       <header class="page-head">
+        <img class="price-olive" src="img/price-olive.svg" alt="" aria-hidden="true" />
         <p class="eyebrow"><span data-i18n="nav_prices">Ceník</span> <span class="season-year">2026</span></p>
         <h1 data-i18n="prices_h1">Cena za studio pro dvě osoby.</h1>
         <p class="muted" data-i18n="prices_lead">Platí i při obsazení jednou osobou. Částky jsou za noc.</p>
       </header>
 
-      <div class="with-photo price-layout">
-      <table class="price-table">
-        <thead><tr><th data-i18n="col_month">Měsíc</th><th data-i18n="col_night">€ / noc</th></tr></thead>
-        <tbody>
-          <tr><td><span data-i18n="may">Květen</span> <span class="muted" data-i18n="may_note">(sezóna od 30. 4.)</span></td><td class="lo" data-cms-price="may">45</td></tr>
-          <tr><td data-i18n="jun">Červen</td><td class="mid" data-cms-price="jun">50</td></tr>
-          <tr><td data-i18n="jul">Červenec</td><td class="hi" data-cms-price="jul">55</td></tr>
-          <tr><td data-i18n="aug">Srpen</td><td class="hi" data-cms-price="aug">55</td></tr>
-          <tr><td data-i18n="sep">Září</td><td class="mid" data-cms-price="sep">50</td></tr>
-          <tr><td data-i18n="oct">Říjen</td><td class="lo" data-cms-price="oct">45</td></tr>
-        </tbody>
-      </table>
-      <div class="editorial-photo cms-photo-frame"><img data-cms-image="cenik-1" src="img/filemon/06.jpg" alt="Studio Filemon" /></div>
+      <div class="season-cards">
+        <article class="season-card season-low" data-season-months="may,oct">
+          <h2 data-i18n="price_season_low"></h2>
+          <div class="season-months"><div class="season-month"><span class="month-label"><span data-i18n="may"></span> <small data-i18n="may_note"></small></span><span class="month-price"><span data-cms-price="may"></span> €</span></div><div class="season-month"><span class="month-label"><span data-i18n="oct"></span></span><span class="month-price"><span data-cms-price="oct"></span> €</span></div></div>
+          <p class="season-price" aria-live="polite"></p>
+          <p class="season-unit" data-i18n="price_unit"></p>
+        </article>
+        <article class="season-card season-summer" data-season-months="jun,sep">
+          <h2 data-i18n="price_season_summer"></h2>
+          <div class="season-months"><div class="season-month"><span class="month-label"><span data-i18n="jun"></span></span><span class="month-price"><span data-cms-price="jun"></span> €</span></div><div class="season-month"><span class="month-label"><span data-i18n="sep"></span></span><span class="month-price"><span data-cms-price="sep"></span> €</span></div></div>
+          <p class="season-price" aria-live="polite"></p>
+          <p class="season-unit" data-i18n="price_unit"></p>
+        </article>
+        <article class="season-card season-peak" data-season-months="jul,aug">
+          <h2 data-i18n="price_season_peak"></h2>
+          <div class="season-months"><div class="season-month"><span class="month-label"><span data-i18n="jul"></span></span><span class="month-price"><span data-cms-price="jul"></span> €</span></div><div class="season-month"><span class="month-label"><span data-i18n="aug"></span></span><span class="month-price"><span data-cms-price="aug"></span> €</span></div></div>
+          <p class="season-price" aria-live="polite"></p>
+          <p class="season-unit" data-i18n="price_unit"></p>
+        </article>
       </div>
-
-      <div class="prose" style="margin-top:32px">
-        <p data-i18n="ac">Klimatizace 4 € / den.</p>
-        <p data-i18n="prices_inc">Cena zahrnuje ubytování bez stravy a bez dopravy na místo. Doprava je na stránce Jak k nám. Studia se odevzdávají uklizená.</p>
-        <p data-i18n="prices_pay">Standardně se platí v hotovosti na místě v eurech. Výjimky po dohodě - platba na eurový účet v České spořitelně.</p>
-        <p><a class="btn btn-terra" href="rezervace.html" data-i18n="nav_book">Vybrat termín</a></p>
+      <div class="price-details">
+        <p data-i18n="prices_lead"></p>
+        <p data-i18n="ac"></p>
+        <p data-i18n="prices_inc"></p>
+        <p data-i18n="prices_pay"></p>
       </div>
+      <div class="price-action"><a class="btn btn-terra" href="rezervace.html" data-i18n="nav_book"></a></div>
     </div>
   </main>
   <footer>
@@ -70,6 +78,7 @@
   </footer>
   <script src="js/i18n.js?v=czech-1"></script>
   <script src="js/cms-content.js?v=scroll-reveal-1"></script>
+  <script src="js/prices.js?v=1"></script>
   <script src="js/site.js?v=scroll-reveal-1"></script>
 </body>
 </html>
