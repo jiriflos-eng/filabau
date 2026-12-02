@@ -199,3 +199,14 @@
 .content-page footer { background:var(--color-background); border-top:1px solid var(--color-border); }
 
 .cms-home .nav.solid .nav-links a.active { color:#806020; }
+
+/* Keep the editorial canvas and fixed navigation aligned on wide screens. */
+html:has(body.content-page),html:has(body.cms-home) { background:#EDE3D3; }
+body.content-page,body.cms-home {
+ --site-width:1440px;
+ width:100%; max-width:var(--site-width); min-height:100vh; margin-inline:auto;
+ position:relative; isolation:isolate; box-shadow:0 0 48px rgba(58,43,23,.08);
+}
+:is(.content-page,.cms-home) > .nav,.cms-home .hero-stage {
+ width:100%; max-width:var(--site-width); margin-inline:auto;
+}

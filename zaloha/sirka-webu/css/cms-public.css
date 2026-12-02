@@ -1,0 +1,201 @@
+/* Editorial styling, scoped away from the booking calendar and its administration. */
+.content-page .cal-page { padding-top:calc(var(--nav) + 44px); }
+.content-page .page-head { max-width:none; margin:0 0 34px; padding:clamp(26px,5vw,54px); background:var(--white); border:1px solid rgba(18,58,70,.09); border-radius:24px; box-shadow:0 8px 32px rgba(18,58,70,.045); position:relative; overflow:hidden; }
+.content-page .page-head::before { content:""; position:absolute; top:0; left:0; width:76px; height:4px; background:var(--gold); }
+.content-page .page-head h1 { max-width:22ch; margin:8px 0 14px; color:var(--sea-deep); }
+.content-page .page-head .muted { max-width:62ch; margin-bottom:0; }
+.content-page .route { background:var(--white); border:1px solid rgba(18,58,70,.09); border-radius:20px; }
+.content-page .album-block { background:var(--white); border:1px solid rgba(18,58,70,.08); border-radius:22px; padding:clamp(18px,3vw,30px); margin-bottom:24px; }
+.content-page .album-block h2 { margin-top:0; color:var(--sea-deep); }
+.content-page .gitem { border-radius:13px; overflow:hidden; background:#f6f0e7; }
+.content-page .gitem img { border-radius:0; display:block; }
+.content-page .gitem figcaption { padding:10px 12px; color:var(--muted); font-size:.85rem; line-height:1.45; }
+.cms-home .cms-crossroads { padding:clamp(32px,5vw,62px) 0; background:var(--white); }
+.cms-crossroads-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:8px 28px; margin-bottom:24px; }
+.cms-crossroads-head h2 { margin:0; font-size:clamp(1.7rem,4vw,2.65rem); color:var(--sea-deep); }
+.cms-crossroads-head p { margin:0; color:var(--muted); }
+.cms-crossroads-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.cms-crossroad { display:flex; align-items:center; gap:14px; min-height:78px; border:1px solid rgba(18,58,70,.12); border-radius:15px; padding:16px; background:#f8f3eb; color:var(--sea-deep); text-decoration:none; font-weight:650; transition:background .2s,transform .2s; }
+.cms-crossroad .h-ico { width:23px; height:23px; flex:none; color:var(--aqua); }
+.cms-crossroad-arrow { margin-left:auto; color:var(--muted); font-size:1.1rem; }
+.cms-crossroad:hover { transform:translateY(-2px); background:#efe5d3; }
+.cms-crossroad-book { background:var(--sea); color:#fff; border-color:var(--sea); }
+.cms-crossroad-book .h-ico,.cms-crossroad-book .cms-crossroad-arrow { color:var(--gold); }
+.cms-crossroad-book:hover { background:var(--sea-deep); }
+@media(max-width:760px){.cms-crossroads-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.content-page .page-head{margin-bottom:22px;}}
+@media(max-width:420px){.cms-crossroads-grid{grid-template-columns:1fr;}.cms-crossroad{min-height:60px;}}
+
+/* Preserve author-entered line breaks without interpreting text as HTML.
+   Normal wrapping and collapsed spaces remain unchanged. Applies in preview
+   and on the public pages; the reservation calendar has no CMS stylesheet. */
+.cms-home :is([data-i18n], [data-cms-key], [data-album-title], [data-album-lead]),
+.content-page :is([data-i18n], [data-cms-key], [data-album-title], [data-album-lead]),
+.content-page .gitem figcaption,
+.content-page .lb figcaption {
+  white-space: pre-line;
+}
+
+/* Stable editorial layout: content stays visible while sections gently appear. */
+.cms-home .facts-band { height:auto; background:var(--white); padding:28px 0; }
+.cms-home .facts { transform:none; gap:16px; }
+.cms-home .fact { box-shadow:none; background:var(--foam); }
+.cms-home .cms-crossroads { padding-top:24px; }
+.cms-home .reveal { opacity:1; transform:none; }
+.cms-home .reveal.is-on { animation:cms-reveal .55s ease both; }
+.cms-home .reveal .more { max-height:none; opacity:1; overflow:visible; margin-top:16px; }
+.cms-home .prose h2 { font-size:clamp(1.7rem,3vw,2.4rem); margin:14px 0 22px; display:block; }
+.cms-home .prose > .eyebrow { margin-top:0; }
+.cms-home .section-head { max-width:52rem; }
+.cms-home .section-head h2 { max-width:30ch; }
+.cms-home .story-frame,.cms-home .card { filter:none; box-shadow:0 12px 36px rgba(11,39,47,.09); }
+.cms-home .split { align-items:center; }
+.cms-home .beach-layout { align-items:start; }
+.cms-photo-frame.story-frame,.card .cms-photo-frame.media {
+  width:100%; max-width:var(--cms-photo-max,100%); aspect-ratio:4/3;
+  height:auto; min-height:0; margin-inline:auto; background:var(--sand);
+}
+.cms-photo-frame > img[data-cms-image] {
+  position:absolute; inset:0; width:100%; height:100%; max-width:100%;
+  transform:none; will-change:auto; object-fit:cover;
+}
+.cms-home .beach-layout { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:48px; }
+.beach-pair { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; width:100%; max-width:480px; justify-self:center; align-items:start; }
+.beach-pair figure { margin:0; min-width:0; }
+.cms-home .card .media { border-radius:0; }
+.cms-home .card .body { padding:clamp(20px,3vw,30px); }
+.cms-home .tag { font-size:.8rem; letter-spacing:.06em; }
+.cms-home .hero h1,.cms-home .hero .lead,.cms-home .hero-meta,
+.cms-home .notice-sec h2,.cms-home .notice-sec .lead,
+.cms-home #kontakt .section-head h2,.cms-home #kontakt .muted,.cms-home #kontakt .contact-card {
+  -webkit-text-stroke:0; text-shadow:0 2px 12px rgba(0,0,0,.35);
+}
+.cms-home .notice-sec,.cms-home #kontakt { background:rgba(11,39,47,.26); }
+.cms-home section[id] { scroll-margin-top:var(--nav); }
+.cms-home .contact-card a { overflow-wrap:anywhere; }
+.cms-home .hero .eyebrow,.cms-home .notice-sec .eyebrow,.cms-home #kontakt .eyebrow { color:#f0d99c; }
+.content-page .ggrid { align-items:start; }
+@keyframes cms-reveal { from { transform:translateY(12px); } to { transform:none; } }
+@media(max-width:900px){
+ .cms-home .facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .cms-home .split,.cms-home .beach-layout { grid-template-columns:minmax(0,1fr); gap:28px; }
+ .cms-home .cms-photo-frame { max-width:min(620px,var(--cms-photo-max,100%)); }
+ .cms-home .beach-pair .cms-photo-frame { max-width:var(--cms-photo-max,100%); }
+ .cms-home .studios { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .cms-home .hero h1 { font-size:clamp(2.6rem,7vw,4.4rem); }
+}
+@media(max-width:600px){
+ .cms-home .studios { grid-template-columns:minmax(0,1fr); }
+ .cms-home .facts { gap:10px; }
+ .cms-home .fact { padding:14px 12px; font-size:.9rem; }
+ .cms-home .hero-meta { gap:16px 24px; }
+ .cms-home .hero-inner { padding-top:calc(var(--nav) + 32px); }
+ .beach-pair { gap:24px; }
+ .cms-home .notice-sec,.cms-home #kontakt { padding:56px 0; }
+}
+@media(prefers-reduced-motion:reduce){
+ html { scroll-behavior:auto; }
+ .cms-home .reveal,.cms-home .reveal.is-on { animation:none; transition:none; }
+ .cms-home .hero-bg { visibility:hidden; }
+ .cms-home .hero-stage { background:var(--sea-deep) url('../img/hero-poster.jpg') center/cover no-repeat; }
+}
+
+/* Rounded clipping belongs to the photo; clip-path would also cut off its shadow. */
+.cms-home .story-frame.cms-photo-frame {
+  clip-path:none; border-radius:24px; overflow:hidden;
+  box-shadow:0 18px 36px -10px rgba(11,39,47,.32),0 5px 12px rgba(11,39,47,.12);
+}
+.cms-home .story-frame.cms-photo-frame > img { border-radius:inherit; }
+/* Reveal once on entry; keep content visible without JavaScript or with reduced motion. */
+@media (prefers-reduced-motion:no-preference) {
+ .story-ready .cms-home .reveal {
+  opacity:0; transform:translateY(30px); animation:none;
+  transition:opacity .8s ease,transform .8s cubic-bezier(.2,.65,.3,1);
+ }
+ .story-ready .cms-home .reveal.is-on { opacity:1; transform:none; animation:none; }
+ .story-ready .cms-home .beach-pair figure:nth-child(2) .reveal { transition-delay:.15s; }
+}
+
+/* This uploaded photograph includes a thin white border in its pixels. */
+.cms-home .cms-photo-frame > img[src$="cms-890608a5-2f32-44d5-8c78-a0250ef81e3a.jpg"] {
+  --cms-photo-scale:1.02;
+  transform:scale(var(--cms-photo-scale));
+  border-radius:0;
+}
+
+.cms-home #jmeno-domu .split { align-items:start; }
+.cms-home #jmeno-domu .yt + .yt { margin-top:20px; }
+
+/* Studio photographs use the same standalone rounded treatment on both pages. */
+:is(.cms-home,.content-page) .studios .card {
+  background:transparent; border:0; overflow:visible; box-shadow:none; filter:none;
+}
+:is(.cms-home,.content-page) .studios .card .cms-photo-frame.media {
+  border-radius:24px; overflow:hidden; clip-path:none;
+  box-shadow:0 18px 36px -10px rgba(11,39,47,.32),0 5px 12px rgba(11,39,47,.12);
+}
+:is(.cms-home,.content-page) .studios .cms-photo-frame > img { border-radius:inherit; }
+:is(.cms-home,.content-page) .studios .card .body { padding:28px 0 0; }
+
+/* Give travel cards breathing room, including the first card. */
+.content-page .route { padding:clamp(22px,3vw,36px); }
+.content-page .route + .route { margin-top:24px; }
+.content-page .route > :last-child { margin-bottom:0; }
+
+/* Shared editorial rhythm across the public content pages. */
+.content-page .page-head h1 { text-wrap:balance; }
+.content-page .route p,.content-page .route .list { max-width:76ch; }
+.content-page .route h3 { margin-top:28px; }
+.content-page .nums { margin:20px 0 32px; }
+.content-page .nums > div { padding:20px; }
+.content-page .nums b { margin-bottom:6px; }
+.content-page .equip { column-gap:40px; margin-bottom:40px; }
+.content-page .equip li { padding-block:10px; border-bottom:1px solid rgba(18,58,70,.1); }
+.content-page .ggrid { gap:16px; }
+.content-page .gitem figcaption { margin-top:0; }
+.content-page .filter { min-height:44px; }
+.content-page .price-layout { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; gap:40px; }
+.content-page .price-table { width:100%; }
+.content-page .price-table th:last-child,.content-page .price-table td:last-child { text-align:right; }
+.content-page .price-table .mid { color:#876716; }
+.content-page .editorial-photo {
+ position:relative; width:100%; max-width:var(--cms-photo-max,100%); aspect-ratio:4/3;
+ border-radius:24px; overflow:hidden; background:var(--sand);
+ box-shadow:0 18px 36px -10px rgba(11,39,47,.24),0 5px 12px rgba(11,39,47,.1);
+}
+.content-page .editorial-photo > img { border-radius:inherit; }
+.content-page .story-frame:has(iframe) { clip-path:none; border-radius:24px; box-shadow:0 12px 30px rgba(11,39,47,.12); }
+.cms-home .prose h2,.cms-home .section-head h2 { text-wrap:balance; }
+.cms-home #kontakt .contact-card { padding:24px; border:1px solid rgba(255,255,255,.2); border-radius:20px; background:rgba(11,39,47,.28); }
+:is(.cms-home,.content-page) a:focus-visible,:is(.cms-home,.content-page) button:focus-visible { outline:3px solid var(--aqua); outline-offset:4px; }
+@media(max-width:800px){
+ .content-page .price-layout { grid-template-columns:minmax(0,1fr); gap:28px; }
+ .content-page .with-photo { gap:24px; }
+}
+@media(max-width:600px){
+ .content-page .ggrid { gap:12px; }
+ .content-page .gitem figcaption { padding:10px; overflow-wrap:anywhere; }
+ .cms-home section[id] { padding-block:52px; }
+ .cms-home .section-head { margin-bottom:28px; }
+}
+
+/* Warm Mediterranean palette for public editorial pages; calendar stays independent. */
+:root {
+ --color-background:#F7F1E7; --color-surface:#FFFAF3; --color-border:#E5DAC9;
+ --color-text:#10243B; --color-gold:#B38A3D; --color-olive:#78865B; --color-terracotta:#B65438;
+}
+.content-page {
+ --foam:var(--color-background); --white:var(--color-surface); --ink:var(--color-text);
+ --sea:var(--color-text); --sea-deep:var(--color-text); --terra:var(--color-terracotta);
+ --olive:var(--color-olive); --gold:var(--color-gold); --muted:#59616A;
+ color:var(--color-text); background:linear-gradient(125deg,#FBF6EE,var(--color-background) 70%);
+}
+.cms-home { --foam:var(--color-background); --white:var(--color-surface); --terra:var(--color-terracotta); }
+.content-page :is(.page-head,.route,.album-block,.price-details,.nums>div) { border-color:var(--color-border); }
+.content-page .gitem { background:var(--color-background); }
+.content-page .nav.solid,.cms-home .nav.solid { background:rgba(255,250,243,.97); border-bottom-color:var(--color-border); }
+.content-page .nav-links a.active,.content-page .nav-links a[aria-current="page"] { color:#806020; }
+.content-page .eyebrow { color:#36666D; }
+.content-page .btn-terra { background:var(--color-terracotta); color:#fffaf3; }
+.content-page footer { background:var(--color-background); border-top:1px solid var(--color-border); }
+
+.cms-home .nav.solid .nav-links a.active { color:#806020; }
