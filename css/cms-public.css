@@ -210,3 +210,13 @@ body.content-page,body.cms-home {
 :is(.content-page,.cms-home) > .nav,.cms-home .hero-stage {
  width:100%; max-width:var(--site-width); margin-inline:auto;
 }
+
+/* The homepage keeps its editorial canvas, while its underwater video spans the viewport. */
+.cms-home .hero-stage {
+  width:100vw;
+  max-width:none;
+  left:50%;
+  right:auto;
+  margin:0;
+  transform:translateX(-50%);
+}
