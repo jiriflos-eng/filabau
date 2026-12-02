@@ -135,3 +135,8 @@
 }
 :is(.cms-home,.content-page) .studios .cms-photo-frame > img { border-radius:inherit; }
 :is(.cms-home,.content-page) .studios .card .body { padding:28px 0 0; }
+
+/* Give travel cards breathing room, including the first card. */
+.content-page .route { padding:clamp(22px,3vw,36px); }
+.content-page .route + .route { margin-top:24px; }
+.content-page .route > :last-child { margin-bottom:0; }
