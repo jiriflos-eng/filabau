@@ -33,3 +33,19 @@
  mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
 @media(max-width:700px) { .price-olive { display:block; width:66.5%; opacity:.26; } }
+
+/* Compact pricing cards while keeping every editable price legible. */
+.season-cards { max-width:860px; margin-inline:auto; gap:16px; }
+.season-card { padding:18px 16px; border-radius:20px; }
+.season-card h2 { font-size:clamp(1.05rem,1.7vw,1.35rem); margin-bottom:10px; }
+.season-months { min-height:68px; padding-bottom:12px; font-size:.92rem; }
+.season-price { font-size:clamp(2rem,3.2vw,3rem); margin:16px 0 10px; }
+.season-unit { padding:5px 12px; font-size:.9rem; }
+.price-details { max-width:860px; margin:22px auto 0; padding:22px 26px; }
+.price-details p + p { margin-top:10px; }
+.price-action { margin-top:20px; }
+@media(max-width:700px) {
+ .season-cards,.price-details { max-width:440px; }
+ .season-card { padding:20px; }
+ .season-price { font-size:2.8rem; }
+}
