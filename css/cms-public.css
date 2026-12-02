@@ -48,7 +48,8 @@
 .cms-home .section-head { max-width:52rem; }
 .cms-home .section-head h2 { max-width:30ch; }
 .cms-home .story-frame,.cms-home .card { filter:none; box-shadow:0 12px 36px rgba(11,39,47,.09); }
-.cms-home .split,.cms-home .beach-layout { align-items:center; }
+.cms-home .split { align-items:center; }
+.cms-home .beach-layout { align-items:start; }
 .cms-photo-frame.story-frame,.card .cms-photo-frame.media {
   width:100%; max-width:var(--cms-photo-max,100%); aspect-ratio:4/3;
   height:auto; min-height:0; margin-inline:auto; background:var(--sand);
