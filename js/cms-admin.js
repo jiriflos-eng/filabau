@@ -88,7 +88,7 @@ function pageKeys(doc){
 }
 function updateKeys(doc){
   const keys=pageKeys(doc);const current=selectedKey||$("cms-key").value;
-  $("cms-key").replaceChildren(new Option("Vyberte text v náhledu",""),...keys.map(k=>new Option(priceKey(k)?PRICE_MONTHS[k.slice(6)]+" · cena za noc":(draft.content.cs[k]||k).slice(0,75)+" · "+k,k)));
+  $("cms-key").replaceChildren(new Option("Vyberte text v náhledu",""),...keys.map(k=>new Option(priceKey(k)?PRICE_MONTHS[k.slice(6)]+" · cena za noc":(k==="studio_equipment_extra"?"Další vybavení (jeden řádek = jedna položka)":(draft.content.cs[k]||k).slice(0,75))+" · "+k,k)));
   if(keys.includes(current))$("cms-key").value=current;
 }
 $("cms-preview").addEventListener("load",async()=>{
@@ -134,7 +134,7 @@ function loadText(){
     $("cms-key-note").textContent=PRICE_MONTHS[selectedKey.slice(6)]+" · cena za noc v eurech.";
   }else{
     $("cms-value").value=selectedKey?draft.content.cs[selectedKey]||"":"";
-    $("cms-key-note").textContent=selectedKey?"Klíč: "+selectedKey:"";
+    $("cms-key-note").textContent=selectedKey==="studio_equipment_extra"?"Každý řádek vytvoří jednu další položku. Smazáním řádku ji odeberete.":/^eq\d+$/.test(selectedKey)?"Smazáním textu položku skryjete. Doplněním textu ji obnovíte.":selectedKey?"Klíč: "+selectedKey:"";
   }
   textDirty=false;sync();
 }

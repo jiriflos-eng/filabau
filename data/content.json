@@ -170,7 +170,13 @@
     "price_season_low": "Vedlejší sezóna",
     "price_season_summer": "Letní sezóna",
     "price_season_peak": "Hlavní sezóna",
-    "price_unit": "za studio / noc"
+    "price_unit": "za studio / noc",
+    "studio_filemon_title": "Studio Filemon",
+    "studio_baucis_title": "Studio Baucis",
+    "studio_wifi": "V celém objektu je bezplatný vysokorychlostní internet Starlink.",
+    "studio_parking": "Parkování na pozemku zdarma.",
+    "studio_shower": "Venkovní sprcha.",
+    "studio_equipment_extra": ""
   },
   "en": {
     "ac": "Air conditioning 4 € / day.",
