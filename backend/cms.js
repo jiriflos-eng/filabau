@@ -32,12 +32,15 @@ function validContent(next,old){
   // Shared numeric prices are part of the same revision as translations.
   const priceKeys=["may","jun","jul","aug","sep","oct"];
   const hasPrices=Object.hasOwn(old,"prices");
-  if(!sameKeys(next,hasPrices?[...LANGS,"prices"]:LANGS))return false;
+  const hasLayout=Object.hasOwn(next,"layout");
+  if(Object.hasOwn(old,"layout")&&!hasLayout)return false;
+  if(!sameKeys(next,[...LANGS,...(hasPrices?["prices"]:[]),...(hasLayout?["layout"]:[])]))return false;
   for(const l of LANGS){if(!sameKeys(next[l],Object.keys(old[l])))return false;for(const v of Object.values(next[l]))if(!str(v,10000))return false;}
   if(hasPrices){
     if(!sameKeys(next.prices,priceKeys))return false;
     for(const v of Object.values(next.prices))if(typeof v!=="number"||!Number.isFinite(v)||v<=0||v>10000||Math.abs(v*100-Math.round(v*100))>1e-7)return false;
   }
+  if(hasLayout&&(!next.layout||typeof next.layout!=="object"||Array.isArray(next.layout)||Object.entries(next.layout).some(([k,v])=>!Object.hasOwn(old.cs,k)||typeof v!=="number"||!Number.isInteger(v)||v<120||v>2000)))return false;
   return true;
 }
 function validatePhotos(next,uploads,existing,images){
@@ -88,7 +91,7 @@ async function publish(env,p){
 }
 export async function handleCMS(req,env,adminAllowed){
   if(!await adminAllowed(req,env))return fail("Unauthorized",401);
-  if(req.method==="GET"){const s=await snapshot(env);return out({content:s.content.data,photos:normalizedPhotos(s.photos.data),images:s.images.data,revision:{content:s.content.sha,photos:s.photos.sha,images:s.images.sha}});}
+  if(req.method==="GET"){const s=await snapshot(env);return out({content:{...s.content.data,layout:s.content.data.layout||{}},photos:normalizedPhotos(s.photos.data),images:s.images.data,revision:{content:s.content.sha,photos:s.photos.sha,images:s.images.sha}});}
   if(req.method==="PUT"){
     const raw=await req.text();if(raw.length>4500000)return fail("Příliš velká dávka změn.",413);
     let p;try{p=JSON.parse(raw);}catch(_){return fail("Neplatný JSON.");}
