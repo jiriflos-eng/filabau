@@ -1,5 +1,5 @@
 /* Only the price page uses this stylesheet. */
-.price-page .page-head { padding-right:280px; }
+.price-page .page-head { padding-right:clamp(26px,5vw,54px); }
 .price-page .page-head > :not(.price-olive) { position:relative; }
 .price-olive { position:absolute; width:clamp(160px,22vw,260px); height:auto; object-fit:contain; right:12px; top:20px; opacity:.65; pointer-events:none; }
 .season-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
@@ -23,16 +23,16 @@
 .price-details [data-i18n="ac"] { font-weight:650; color:var(--sea); }
 .price-action { text-align:center; margin-top:28px; }
 .price-action .btn { padding:16px 38px; min-width:240px; }
-@media(max-width:900px) { .season-cards { gap:16px; } .season-card { padding:24px 16px; } .price-page .page-head { padding-right:120px; } .price-olive { width:100px; } }
-@media(max-width:700px) { .season-cards { grid-template-columns:minmax(0,1fr); } .season-card { padding:28px; } .season-months { min-height:0; } .season-price { font-size:3.8rem; } .price-page .page-head { padding:26px; } .price-olive { display:none; } .price-action .btn { min-width:0; max-width:100%; } }
+@media(max-width:900px) { .season-cards { gap:16px; } .season-card { padding:24px 16px; } .price-page .page-head { padding-right:clamp(26px,5vw,54px); } .price-olive { width:100px; } }
+@media(max-width:700px) { .season-cards { grid-template-columns:minmax(0,1fr); } .season-card { padding:28px; } .season-months { min-height:0; } .season-price { font-size:3.8rem; } .price-page .page-head { padding:clamp(26px,5vw,54px); } .price-olive { display:none; } .price-action .btn { min-width:0; max-width:100%; } }
 
 /* Broad watercolor background, readable beneath the heading. */
 .price-olive {
- width:56%; max-width:none; height:auto; right:-8px; top:0; opacity:.30;
+ width:56%; max-width:660px; height:auto; right:0; top:0; opacity:.30;
  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 25%);
  mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
-@media(max-width:700px) { .price-olive { display:block; width:66.5%; opacity:.26; } }
+@media(max-width:700px) { .price-olive { display:block; width:56%; opacity:.26; } }
 
 /* Compact pricing cards while keeping every editable price legible. */
 .season-cards { max-width:860px; margin-inline:auto; gap:16px; }
