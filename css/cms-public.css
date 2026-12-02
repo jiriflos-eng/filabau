@@ -124,3 +124,6 @@
   transform:scale(var(--cms-photo-scale));
   border-radius:0;
 }
+
+.cms-home #jmeno-domu .split { align-items:start; }
+.cms-home #jmeno-domu .yt + .yt { margin-top:20px; }
