@@ -6,7 +6,7 @@ const priceKey=k=>typeof k==="string"&&k.startsWith("price:")&&Object.hasOwn(PRI
 const editableKey=k=>k!=="fact_price_value"&&draft&&(priceKey(k)?Object.hasOwn(draft.content.prices||{},k.slice(6)):Object.hasOwn(draft.content.cs,k));
 const nodeKey=el=>el.dataset.cmsPrice?"price:"+el.dataset.cmsPrice:el.dataset.i18n||el.dataset.albumTitle||el.dataset.albumLead;
 const editorSelector="[data-i18n],[data-album-title],[data-album-lead],[data-cms-price]";
-let api="",password="",draft=null,uploads=new Map(),dirty=false,busy=false,selectedKey="",textDirty=false,photoBusy=false;
+let api="",password="",draft=null,uploads=new Map(),dirty=false,busy=false,selectedKey="",textDirty=false,photoBusy=false,resizePreview=()=>{};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const selectOptions=(el,values)=>{el.replaceChildren(...Object.entries(values).map(([v,l])=>new Option(l,v)));};
 selectOptions($("cms-album"),ALBUMS);
@@ -29,7 +29,7 @@ async function init(){
   const r=await fetch("data/config.json",{cache:"no-store"});if(!r.ok)throw Error("Konfigurace nedostupná.");
   const c=await r.json();const u=new URL(c.bookingApi?.url);if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash)throw Error("Neplatná adresa API.");api=u.href.replace(/\/+$/,"");
 }
-function clearDraft(next){closeImage();draft=clone(next);uploads.clear();dirty=false;textDirty=false;selectedKey="";$("cms-key").value="";$("cms-value").value="";$("cms-value").disabled=true;resetPriceEditor();status("Načtena aktuální verze z GitHubu.");sync();}
+function clearDraft(next){closeImage();draft=clone(next);draft.content.layout||={};uploads.clear();dirty=false;textDirty=false;selectedKey="";$("cms-key").value="";$("cms-value").value="";$("cms-value").disabled=true;resetPriceEditor();resizePreview(true);status("Načtena aktuální verze z GitHubu.");sync();}
 $("cms-login-form").addEventListener("submit",async e=>{
   e.preventDefault();if(busy)return;busy=true;const button=e.target.querySelector("button");button.disabled=true;$("cms-login-error").textContent="Ověřuji přístup…";
   try{if(!api)await init();password=$("cms-password").value.trim();const data=await call();clearDraft(data);$("cms-password").value="";$("cms-login").hidden=true;$("cms-app").hidden=false;loadPreview();renderGallery();}
@@ -48,9 +48,10 @@ IMAGE_DEFAULTS["index-1"]={path:"img/pages/cms-890608a5-2f32-44d5-8c78-a0250ef81
 IMAGE_DEFAULTS["index-2"]={path:"img/unas/13.jpg",alt:"Pláž Santa Barbara pod útesem",fit:"cover",position:"50% 50%"};
 IMAGE_DEFAULTS["index-3"]={path:"img/filemon/04.jpg",alt:"Terasa studia Filemon",fit:"cover",position:"50% 50%"};
 let selectedImage="";
-function closeImage(){selectedImage="";$("cms-image-panel").hidden=true;$("cms-text-panel").hidden=false;}
+function closeImage(){selectedImage="";$("cms-image-panel").hidden=true;$("cms-text-panel").hidden=false;resizePreview();}
 function showImage(k){
  if(!draft.images||!draft.images[k]||busy||photoBusy||!discardText())return;
+ resizePreview(true);
  selectedImage=k;$("cms-image-panel").hidden=false;$("cms-text-panel").hidden=true;
  const p=draft.images[k];$("cms-image-preview").src=uploads.has(p.path)?"data:image/jpeg;base64,"+uploads.get(p.path):p.path;
  $("cms-image-alt").value=p.alt;$("cms-image-fit").value=p.fit;$("cms-image-position").value=p.position;
@@ -76,11 +77,11 @@ $("cms-image-file").onchange=e=>{const file=e.target.files[0];e.target.value="";
 $("cms-image-drop").ondragover=e=>e.preventDefault();
 $("cms-image-drop").ondrop=e=>{e.preventDefault();uploadPageImage(e.dataTransfer.files[0]);};
 let page=$("cms-page").value;
-$("cms-page").onchange=()=>{if(!discardText()){$("cms-page").value=page;return;}page=$("cms-page").value;closeImage();selectedKey="";$("cms-value").disabled=true;$("cms-value").value="";resetPriceEditor();sync();loadPreview();};
-function loadPreview(){$("cms-preview").src=page+"?cms=czech-1";}
+$("cms-page").onchange=()=>{if(!discardText()){$("cms-page").value=page;return;}page=$("cms-page").value;closeImage();selectedKey="";resizePreview(true);$("cms-value").disabled=true;$("cms-value").value="";resetPriceEditor();sync();loadPreview();};
+function loadPreview(){resizePreview=()=>{};$("cms-preview").src=page+"?cms=czech-1";}
 function previewApply(){
   const w=$("cms-preview").contentWindow;if(!w||!draft)return;
-  try{w.cmsPreview?.(draft.content,"cs");if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));}catch(e){console.warn("Preview",e);}
+  try{w.cmsPreview?.(draft.content,"cs");if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));resizePreview();}catch(e){console.warn("Preview",e);}
 }
 function pageKeys(doc){
   const nodes=[...doc.querySelectorAll(editorSelector)];
@@ -96,19 +97,47 @@ $("cms-preview").addEventListener("load",async()=>{
   let w,doc;
   try{w=$("cms-preview").contentWindow;doc=w.document;if(w.cmsContentReady)await w.cmsContentReady;}catch(_){return;}
   if(doc!==$("cms-preview").contentDocument||!draft)return;
-  const style=doc.createElement("style");style.textContent=".cms-preview-edit [data-cms-editable]{outline:1px dashed #2f8f96;outline-offset:3px;cursor:text!important}.cms-preview-edit [data-cms-editable]:hover{outline:2px solid #2f8f96;background:rgba(47,143,150,.07)}";style.textContent+=".cms-preview-edit [data-cms-image]{outline:2px dashed #c79a38;outline-offset:-3px;cursor:pointer!important}.cms-preview-edit [data-cms-image]:hover{outline:3px solid #c79a38}";doc.head.append(style);
+  const style=doc.createElement("style");style.textContent=".cms-preview-edit [data-cms-editable]{outline:1px dashed #2f8f96;outline-offset:3px;cursor:text!important}.cms-preview-edit [data-cms-editable]:hover{outline:2px solid #2f8f96;background:rgba(47,143,150,.07)}";style.textContent+=".cms-preview-edit [data-cms-image]{outline:2px dashed #c79a38;outline-offset:-3px;cursor:pointer!important}.cms-preview-edit [data-cms-image]:hover{outline:3px solid #c79a38}";style.textContent+=".cms-resize-handle{position:fixed;z-index:2147483647;width:18px;height:42px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:999px;background:#123a46;box-shadow:0 2px 8px #0005;cursor:ew-resize;touch-action:none;display:grid;place-items:center;color:#fff;font:700 12px/1 system-ui}.cms-resize-handle[hidden]{display:none!important}.cms-resize-handle::after{content:\"↔\"}.cms-preview-edit [data-cms-width]{cursor:text!important}";doc.head.append(style);
+  const resizeHandle=doc.createElement("div");resizeHandle.className="cms-resize-handle";resizeHandle.hidden=true;resizeHandle.setAttribute("role","separator");resizeHandle.setAttribute("aria-orientation","vertical");resizeHandle.setAttribute("aria-label","Táhnutím změnit šířku textu");doc.body.append(resizeHandle);
+  let resizing=null;
+  const resizeTarget=key=>[...doc.querySelectorAll("[data-cms-editable][data-i18n]")].find(el=>el.dataset.cmsEditable===key&&el.dataset.i18n===key);
+  const applyWidth=(el,width)=>{el.dataset.cmsWidth=String(width);el.style.setProperty("width",`min(${width}px, 100%)`,"important");el.style.setProperty("max-width","none","important");};
+  const updateResizeHandle=(hide=false)=>{
+    const el=selectedKey&&!priceKey(selectedKey)?resizeTarget(selectedKey):null;
+    if(hide||!$("cms-edit-mode").checked||!el||["inline","contents"].includes(w.getComputedStyle(el).display)){resizeHandle.hidden=true;return;}
+    const width=draft.content.layout?.[selectedKey];if(Number.isInteger(width))applyWidth(el,width);
+    const rect=el.getBoundingClientRect();if(!rect.width||!rect.height){resizeHandle.hidden=true;return;}
+    resizeHandle.hidden=false;resizeHandle.style.left=rect.right+"px";resizeHandle.style.top=(rect.top+rect.height/2)+"px";resizeHandle.setAttribute("aria-valuenow",String(Math.round(rect.width)));
+  };
+  resizePreview=updateResizeHandle;
+  resizeHandle.addEventListener("pointerdown",e=>{
+    if(!selectedKey||priceKey(selectedKey)||busy||!draft||!$("cms-edit-mode").checked)return;
+    const el=resizeTarget(selectedKey);if(!el)return;e.preventDefault();e.stopPropagation();
+    const rect=el.getBoundingClientRect(),available=el.parentElement?.clientWidth||w.innerWidth;
+    resizing={key:selectedKey,el,startX:e.clientX,startWidth:rect.width,lastWidth:Math.round(rect.width),maxWidth:Math.max(120,Math.min(2000,available))};
+    resizeHandle.setPointerCapture(e.pointerId);
+  });
+  resizeHandle.addEventListener("pointermove",e=>{
+    if(!resizing)return;e.preventDefault();e.stopPropagation();
+    const width=Math.max(120,Math.min(resizing.maxWidth,Math.round(resizing.startWidth+e.clientX-resizing.startX)));
+    resizing.lastWidth=width;applyWidth(resizing.el,width);updateResizeHandle();
+  });
+  const finishResize=()=>{if(!resizing)return;const done=resizing;resizing=null;if(done.lastWidth!==Math.round(done.startWidth)){draft.content.layout||={};draft.content.layout[done.key]=done.lastWidth;changed();}updateResizeHandle();};
+  resizeHandle.addEventListener("pointerup",finishResize);resizeHandle.addEventListener("pointercancel",finishResize);
+  w.addEventListener("resize",()=>updateResizeHandle());w.addEventListener("scroll",()=>updateResizeHandle(),true);
   const mark=()=>{if(!draft)return;doc.querySelectorAll(editorSelector).forEach(el=>{const k=nodeKey(el);if(editableKey(k)&&!["META","TITLE"].includes(el.tagName))el.dataset.cmsEditable=k;});updateKeys(doc);doc.documentElement.classList.toggle("cms-preview-edit",$("cms-edit-mode").checked);previewApply();};
   mark();
   const observer=new MutationObserver(mutations=>{if(mutations.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(".album-block")||n.querySelector?.("[data-album-title]")))))mark();});
   observer.observe(doc.body,{childList:true,subtree:true});
   doc.addEventListener("click",e=>{
+    if(e.target.closest(".cms-resize-handle")){e.preventDefault();e.stopImmediatePropagation();return;}
     const image=e.target.closest("[data-cms-image]");if($("cms-edit-mode").checked&&image&&draft.images?.[image.dataset.cmsImage]){e.preventDefault();e.stopImmediatePropagation();showImage(image.dataset.cmsImage);return;}
     const el=e.target.closest("[data-cms-editable]");
     if($("cms-edit-mode").checked&&el){e.preventDefault();e.stopImmediatePropagation();chooseKey(el.dataset.cmsEditable);return;}
     const link=e.target.closest("a");if(link){e.preventDefault();e.stopImmediatePropagation();}
   },true);
 });
-$("cms-edit-mode").onchange=()=>{$("cms-preview").contentDocument?.documentElement.classList.toggle("cms-preview-edit",$("cms-edit-mode").checked);};
+$("cms-edit-mode").onchange=()=>{$("cms-preview").contentDocument?.documentElement.classList.toggle("cms-preview-edit",$("cms-edit-mode").checked);resizePreview();};
 function chooseKey(k){
   if(!editableKey(k))return;
   if(!discardText()){$("cms-key").value=selectedKey;return;}
@@ -136,7 +165,7 @@ function loadText(){
     $("cms-value").value=selectedKey?draft.content.cs[selectedKey]||"":"";
     $("cms-key-note").textContent=selectedKey==="studio_equipment_extra"?"Každý řádek vytvoří jednu další položku. Smazáním řádku ji odeberete.":/^eq\d+$/.test(selectedKey)?"Smazáním textu položku skryjete. Doplněním textu ji obnovíte.":selectedKey?"Klíč: "+selectedKey:"";
   }
-  textDirty=false;sync();
+  textDirty=false;sync();resizePreview();
 }
 $("cms-value").oninput=()=>{textDirty=true;sync();};
 $("cms-price-value").oninput=()=>{textDirty=true;sync();};
