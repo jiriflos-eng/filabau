@@ -68,10 +68,26 @@ function cmsApplyPrices(){
     el.textContent=cmsPriceRange(cmsPublicContent,cmsPreviewLanguage||getLang());
   });
 }
+function cmsApplyLayouts(){
+  const layout=cmsPublicContent?.layout||{};
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const width=layout[el.dataset.i18n];
+    if(Number.isInteger(width)&&width>=120&&width<=2000){
+      el.dataset.cmsWidth=String(width);
+      el.style.setProperty("width",`min(${width}px, 100%)`,"important");
+      el.style.setProperty("max-width","none","important");
+    }else if(el.hasAttribute("data-cms-width")){
+      delete el.dataset.cmsWidth;
+      el.style.removeProperty("width");
+      el.style.removeProperty("max-width");
+    }
+  });
+}
 function cmsApplyContent(){
   applyI18n();
   cmsApplyPrices();
   cmsApplyImages();
+  cmsApplyLayouts();
   if(cmsPreviewLanguage) document.documentElement.lang=cmsPreviewLanguage;
   document.querySelectorAll("[data-cms-key]").forEach(el=>{el.textContent=t(el.dataset.cmsKey);});
   document.querySelectorAll("[data-cms-meta]").forEach(el=>{el.content=t(el.dataset.cmsMeta);});
