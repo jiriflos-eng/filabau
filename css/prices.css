@@ -25,3 +25,12 @@
 .price-action .btn { padding:16px 38px; min-width:240px; }
 @media(max-width:900px) { .season-cards { gap:16px; } .season-card { padding:24px 16px; } .price-page .page-head { padding-right:120px; } .price-olive { width:100px; } }
 @media(max-width:700px) { .season-cards { grid-template-columns:minmax(0,1fr); } .season-card { padding:28px; } .season-months { min-height:0; } .season-price { font-size:3.8rem; } .price-page .page-head { padding:26px; } .price-olive { display:none; } .price-action .btn { min-width:0; max-width:100%; } }
+
+/* Larger watercolor, fading towards the copy to preserve readability. */
+.price-olive {
+ width:clamp(320px,40vw,480px); height:auto; right:-8px; top:0; opacity:.5;
+ -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.3) 35%,#000 85%);
+ mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.3) 35%,#000 85%);
+}
+@media(max-width:900px) { .price-olive { width:340px; opacity:.38; } }
+@media(max-width:700px) { .price-olive { display:block; width:220px; opacity:.25; } }
