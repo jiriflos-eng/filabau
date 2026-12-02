@@ -57,6 +57,14 @@ h1, h2, h3, .serif {
   background: var(--gold);
 }
 
+/* Match the reservation navigation width to the shared site canvas. */
+body.reservation-page > .nav {
+  width: min(1440px, 100%);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
 /* NAV */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 40; height: var(--nav);
