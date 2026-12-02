@@ -1,0 +1,23 @@
+/* Gallery page: real photographs remain the focus. */
+.gallery-page .page-head { position:relative; overflow:hidden; min-height:210px; padding-right:42%; }
+.gallery-page .page-head > :not(.gallery-illustration) { position:relative; z-index:1; }
+.gallery-illustration { position:absolute; z-index:0; pointer-events:none; right:0; bottom:0; width:54%; height:100%; object-fit:contain; object-position:right bottom; -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 26%); mask-image:linear-gradient(to right,transparent 0%,#000 26%); }
+.gallery-page .filters { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 24px; padding:0; }
+.gallery-page .filter { min-height:42px; padding:8px 18px; border:1px solid var(--color-gold); border-radius:999px; background:var(--color-surface); color:var(--color-text); font:600 .94rem Outfit,sans-serif; cursor:pointer; transition:background .18s,color .18s,box-shadow .18s,transform .18s; }
+.gallery-page .filter:hover { background:#f3ead8; transform:translateY(-1px); }
+.gallery-page .filter.on { background:#e8d5ad; color:#10243b; border-color:#b38a3d; box-shadow:0 3px 10px rgba(63,47,24,.12); }
+.gallery-page .ggrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.gallery-page .gitem { border-radius:16px; background:var(--color-surface); box-shadow:0 5px 16px rgba(16,36,59,.09); }
+.gallery-page .gitem img { width:100%; aspect-ratio:4/3; height:auto; object-fit:cover; transition:transform .28s ease; }
+.gallery-page .gitem:hover img { transform:scale(1.03); }
+.gallery-page .gitem figcaption:empty { display:none; }
+.gallery-page .album-block { padding:clamp(18px,2.4vw,28px); margin-bottom:22px; background:var(--color-surface); border-color:var(--color-border); box-shadow:0 8px 22px rgba(63,47,24,.055); }
+.gallery-page .album-block h2 { font:600 clamp(1.55rem,2.2vw,1.9rem)/1.2 Fraunces,serif; }
+@media(max-width:900px) { .gallery-page .ggrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } }
+@media(max-width:700px) {
+ .gallery-page .page-head { min-height:180px; padding:28px 26px 105px; }
+ .gallery-illustration { width:65%; height:62%; }
+ .gallery-page .ggrid { grid-template-columns:minmax(0,1fr); gap:14px; }
+ .gallery-page .filters { gap:8px; }
+ .gallery-page .filter { padding-inline:14px; }
+}
