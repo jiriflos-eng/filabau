@@ -1181,12 +1181,12 @@ select, input, textarea {
 
 
 @keyframes brand-sun-spin {
-  0% { transform: rotate(0deg); }
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.42, 0, .58, 1); }
   9.091% { transform: rotate(-360deg); }
   100% { transform: rotate(-360deg); }
 }
 @keyframes brand-sun-rays-spin {
-  0% { transform: rotate(0deg); }
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.42, 0, .58, 1); }
   9.091% { transform: rotate(360deg); }
   100% { transform: rotate(360deg); }
 }
