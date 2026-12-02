@@ -362,3 +362,19 @@ body.content-page,body.cms-home {
 @media(max-width:380px){
   .cms-home .cms-crossroads-grid { grid-template-columns:1fr; }
 }
+
+/* On the homepage, let the navigation blend into the video until scrolling. */
+.cms-home > .nav {
+  border-color:rgba(255,250,243,.58);
+  border-radius:999px;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  transition:background .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease,backdrop-filter .28s ease;
+}
+.cms-home > .nav.solid {
+  border-color:var(--color-border);
+  background:rgba(255,250,243,.98);
+  box-shadow:0 10px 28px rgba(16,36,59,.14);
+  backdrop-filter:blur(16px);
+}
