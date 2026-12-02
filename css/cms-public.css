@@ -384,3 +384,44 @@ body.content-page,body.cms-home {
   box-shadow:0 10px 28px rgba(16,36,59,.14);
   backdrop-filter:blur(16px);
 }
+
+
+/* Home page: reveal the animated sea in the season and contact bands. */
+.cms-home .home-content-canvas > .notice-sec,
+.cms-home .home-content-canvas > #kontakt {
+  position:relative; isolation:isolate; overflow:visible;
+  background:transparent; border:0; border-radius:0; box-shadow:none;
+  color:#fffaf3;
+}
+.cms-home .home-content-canvas > .notice-sec {
+  margin:12px 0 20px; padding:clamp(28px,4vw,48px);
+}
+.cms-home .home-content-canvas > #kontakt {
+  margin:0; padding:44px 0 30px; border-top:0;
+}
+.cms-home .section-sea-video {
+  position:absolute; z-index:0; top:0; left:50%;
+  width:100vw; height:100%; max-width:none;
+  transform:translateX(-50%); object-fit:cover; object-position:center;
+  filter:saturate(1.18) contrast(1.04);
+  clip-path:ellipse(180% 100% at 50% 50%);
+  pointer-events:none;
+}
+.cms-home .notice-inner,
+.cms-home #kontakt > .wrap { position:relative; z-index:1; }
+.cms-home .home-content-canvas .notice-sec h2,
+.cms-home .home-content-canvas .notice-sec .lead,
+.cms-home .home-content-canvas #kontakt .section-head h2,
+.cms-home .home-content-canvas #kontakt .muted {
+  color:#fffaf3; text-shadow:0 2px 12px rgba(0,0,0,.42);
+}
+.cms-home .home-content-canvas #kontakt .contact-card {
+  position:relative; z-index:1;
+  background:rgba(11,39,47,.78);
+  border-color:rgba(255,255,255,.28);
+}
+@media(max-width:600px){
+  .cms-home .home-content-canvas > .notice-sec { padding:28px 20px; }
+  .cms-home .home-content-canvas > #kontakt { padding-block:40px 24px; }
+  .cms-home .section-sea-video { clip-path:ellipse(180% 100% at 50% 50%); }
+}
