@@ -70,6 +70,10 @@
   -webkit-text-stroke:0; text-shadow:0 2px 12px rgba(0,0,0,.35);
 }
 .cms-home .notice-sec,.cms-home #kontakt { background:rgba(11,39,47,.26); }
+.cms-home .notice-sec,.cms-home #kontakt {
+  width:100vw; max-width:none; left:50%; transform:translateX(-50%);
+}
+html:has(body.cms-home) { overflow-x:clip; }
 .cms-home section[id] { scroll-margin-top:var(--nav); }
 .cms-home .contact-card a { overflow-wrap:anywhere; }
 .cms-home .hero .eyebrow,.cms-home .notice-sec .eyebrow,.cms-home #kontakt .eyebrow { color:#f0d99c; }
