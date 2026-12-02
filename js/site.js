@@ -48,7 +48,8 @@ function initNav() {
   const nav = document.querySelector(".nav");
   const btn = document.querySelector(".menu-btn");
   if (!nav) return;
-  const onScroll = () => nav.classList.toggle("solid", window.scrollY > 40);
+  const alwaysSolid = nav.classList.contains("solid");
+  const onScroll = () => nav.classList.toggle("solid", alwaysSolid || window.scrollY > 40);
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
   btn?.addEventListener("click", () => nav.classList.toggle("open"));

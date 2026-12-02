@@ -16,6 +16,16 @@ const cmsContentReady = fetch("data/content.json",{cache:"no-store"}).then(r=>{
 let cmsImages={},cmsImageUploads={};
 const cmsImagesReady=fetch("data/images.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(d=>{cmsImages=d;}).catch(()=>{});
 window.cmsContentReady=Promise.all([cmsContentReady,cmsImagesReady]);
+// Keep editorial photographs at or below their source resolution.
+function cmsPhotoMaxWidth(width, height, fit, ratio = 4 / 3) {
+  return fit === "contain" ? Math.max(width, height * ratio) : Math.min(width, height * ratio);
+}
+function cmsSizePhoto(el) {
+ const frame=el.closest(".cms-photo-frame");
+ if(!frame||!el.naturalWidth||!el.naturalHeight)return;
+ const fit=el.style.objectFit||"cover";
+ frame.style.setProperty("--cms-photo-max",cmsPhotoMaxWidth(el.naturalWidth,el.naturalHeight,fit)+"px");
+}
 function cmsApplyImages(){
  document.querySelectorAll("[data-cms-image]").forEach(el=>{
   const p=cmsImages[el.dataset.cmsImage];if(!p)return;
@@ -23,6 +33,10 @@ function cmsApplyImages(){
   const attr=el.tagName==="VIDEO"?"poster":"src";if(el.getAttribute(attr)!==src)el.setAttribute(attr,src);
   if(el.tagName==="IMG")el.alt=p.alt;
   el.style.objectFit=p.fit;el.style.objectPosition=p.position;
+  if(el.tagName==="IMG"){
+   if(!el.dataset.cmsSizeBound){el.addEventListener("load",()=>cmsSizePhoto(el));el.dataset.cmsSizeBound="true";}
+   if(el.complete)cmsSizePhoto(el);
+  }
  });
 }
 window.cmsPreviewImages=(images,uploads)=>{cmsImages=images;cmsImageUploads=uploads;cmsApplyImages();};
@@ -34,12 +48,21 @@ function cmsPriceValues(data) {
     return [key,typeof v==="number"&&Number.isFinite(v)&&v>0&&v<=10000?v:fallback];
   }));
 }
+function cmsPriceRange(data,lang) {
+ const values=Object.values(cmsPriceValues(data));
+ const min=Math.min(...values),max=Math.max(...values);
+ const fmt=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
+ return (min===max?fmt.format(min):fmt.format(min)+"–"+fmt.format(max))+" €";
+}
 function cmsApplyPrices(){
   const prices=cmsPriceValues(cmsPublicContent);
   const fmt=new Intl.NumberFormat(cmsPreviewLanguage||getLang(),{maximumFractionDigits:2});
   document.querySelectorAll("[data-cms-price]").forEach(el=>{
     const value=prices[el.dataset.cmsPrice];
     if(value!==undefined)el.textContent=fmt.format(value);
+  });
+  document.querySelectorAll("[data-cms-price-range]").forEach(el=>{
+    el.textContent=cmsPriceRange(cmsPublicContent,cmsPreviewLanguage||getLang());
   });
 }
 function cmsApplyContent(){

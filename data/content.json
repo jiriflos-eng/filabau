@@ -164,7 +164,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Pláž s lehátky",
+    "beach_natural_caption": "Klid pod útesem"
   },
   "en": {
     "ac": "Air conditioning 4 € / day.",
@@ -331,7 +333,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Beach with sun loungers",
+    "beach_natural_caption": "Quiet below the cliffs"
   },
   "de": {
     "ac": "Klimaanlage 4 € / Tag.",
@@ -498,7 +502,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Strand mit Liegestühlen",
+    "beach_natural_caption": "Ruhe unter den Klippen"
   },
   "fr": {
     "ac": "Climatisation 4 € / jour.",
@@ -665,7 +671,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Plage avec transats",
+    "beach_natural_caption": "Au calme sous la falaise"
   },
   "it": {
     "ac": "Aria condizionata 4 € / giorno.",
@@ -832,7 +840,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Spiaggia con lettini",
+    "beach_natural_caption": "Tranquillità sotto la scogliera"
   },
   "es": {
     "ac": "Aire acondicionado 4 € / día.",
@@ -999,7 +1009,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Playa con tumbonas",
+    "beach_natural_caption": "Tranquilidad bajo el acantilado"
   },
   "pl": {
     "ac": "Klimatyzacja 4 € / dzień.",
@@ -1166,7 +1178,9 @@
     "fact_beach_value": "650 m",
     "fact_size_value": "23 m²",
     "fact_tavern_value": "80 m",
-    "fact_price_value": "50–60 €"
+    "fact_price_value": "50–60 €",
+    "beach_organized_caption": "Plaża z leżakami",
+    "beach_natural_caption": "Spokój pod klifem"
   },
   "prices": {
     "may": 50,

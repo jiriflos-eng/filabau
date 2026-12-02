@@ -4,7 +4,7 @@ const LANGS={cs:"Čeština",en:"English",de:"Deutsch",fr:"Français",it:"Italian
 const ALBUMS={unas:"U nás",pobliz:"Poblíž",opodal:"Opodál",ruzne:"Různé",filemon:"Studio Filemon",baucis:"Studio Baucis"};
 const PRICE_MONTHS={may:"Květen",jun:"Červen",jul:"Červenec",aug:"Srpen",sep:"Září",oct:"Říjen"};
 const priceKey=k=>typeof k==="string"&&k.startsWith("price:")&&Object.hasOwn(PRICE_MONTHS,k.slice(6));
-const editableKey=k=>draft&&(priceKey(k)?Object.hasOwn(draft.content.prices||{},k.slice(6)):Object.hasOwn(draft.content.cs,k));
+const editableKey=k=>k!=="fact_price_value"&&draft&&(priceKey(k)?Object.hasOwn(draft.content.prices||{},k.slice(6)):Object.hasOwn(draft.content.cs,k));
 const nodeKey=el=>el.dataset.cmsPrice?"price:"+el.dataset.cmsPrice:el.dataset.i18n||el.dataset.albumTitle||el.dataset.albumLead;
 const editorSelector="[data-i18n],[data-album-title],[data-album-lead],[data-cms-price]";
 let api="",password="",draft=null,uploads=new Map(),dirty=false,busy=false,selectedKey="",textDirty=false,photoBusy=false;
@@ -44,6 +44,10 @@ window.addEventListener("beforeunload",e=>{if(dirty||textDirty){e.preventDefault
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(busy)return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));$("cms-texts").hidden=b.dataset.tab!=="texts";$("cms-gallery").hidden=b.dataset.tab!=="gallery";if(b.dataset.tab==="gallery")renderGallery();});
 function discardText(){if(!textDirty)return true;if(!confirm("Zahodit dosud nepoužitou úpravu textu?"))return false;textDirty=false;sync();return true;}
 const IMAGE_DEFAULTS={"index-1":{"path":"img/pobliz/05.jpg","alt":"Klidná část ostrova","fit":"cover","position":"50% 50%"},"index-2":{"path":"img/unas/17.jpg","alt":"Santa Barbara - průzračná voda","fit":"cover","position":"50% 50%"},"index-3":{"path":"img/filemon/06.jpg","alt":"Studio Filemon","fit":"cover","position":"50% 50%"},"index-4":{"path":"img/baucis/02.jpg","alt":"Studio Baucis","fit":"cover","position":"50% 50%"},"hero-poster":{"path":"img/hero-poster.jpg","alt":"","fit":"cover","position":"50% 50%"},"studia-1":{"path":"img/filemon/06.jpg","alt":"Studio Filemon","fit":"cover","position":"50% 50%"},"studia-2":{"path":"img/baucis/02.jpg","alt":"Studio Baucis","fit":"cover","position":"50% 50%"},"cenik-1":{"path":"img/filemon/06.jpg","alt":"Studio Filemon","fit":"cover","position":"50% 50%"},"info-1":{"path":"img/unas/02.jpg","alt":"Taverna Maltas","fit":"cover","position":"50% 50%"}};
+IMAGE_DEFAULTS["index-5"]={path:"img/unas/10.jpg",alt:"Pláž Santa Barbara s lehátky",fit:"cover",position:"50% 50%"};
+IMAGE_DEFAULTS["index-1"]={path:"img/pages/cms-890608a5-2f32-44d5-8c78-a0250ef81e3a.jpg",alt:"Dům Filemon a Baucis",fit:"contain",position:"50% 50%"};
+IMAGE_DEFAULTS["index-2"]={path:"img/unas/13.jpg",alt:"Pláž Santa Barbara pod útesem",fit:"cover",position:"50% 50%"};
+IMAGE_DEFAULTS["index-3"]={path:"img/filemon/04.jpg",alt:"Terasa studia Filemon",fit:"cover",position:"50% 50%"};
 let selectedImage="";
 function closeImage(){selectedImage="";$("cms-image-panel").hidden=true;$("cms-text-panel").hidden=false;}
 function showImage(k){
@@ -51,7 +55,7 @@ function showImage(k){
  selectedImage=k;$("cms-image-panel").hidden=false;$("cms-text-panel").hidden=true;
  const p=draft.images[k];$("cms-image-preview").src=uploads.has(p.path)?"data:image/jpeg;base64,"+uploads.get(p.path):p.path;
  $("cms-image-alt").value=p.alt;$("cms-image-fit").value=p.fit;$("cms-image-position").value=p.position;
- const choices=[...new Set([p.path,...Object.values(draft.photos).flat().map(x=>x.path)])];
+ const choices=[...new Set([p.path,...Object.values(draft.images).map(x=>x.path),...Object.values(draft.photos).flat().map(x=>x.path)])];
  $("cms-image-existing").replaceChildren(...choices.map(path=>new Option(path,path)));$("cms-image-existing").value=p.path;
 }
 function updateImage(patch){if(!selectedImage||busy||photoBusy)return;Object.assign(draft.images[selectedImage],patch);pruneUploads();changed();previewApply();showImage(selectedImage);}
@@ -74,7 +78,7 @@ $("cms-image-drop").ondragover=e=>e.preventDefault();
 $("cms-image-drop").ondrop=e=>{e.preventDefault();uploadPageImage(e.dataTransfer.files[0]);};
 let page=$("cms-page").value;
 $("cms-page").onchange=()=>{if(!discardText()){$("cms-page").value=page;return;}page=$("cms-page").value;closeImage();selectedKey="";$("cms-value").disabled=true;$("cms-value").value="";resetPriceEditor();sync();loadPreview();};
-function loadPreview(){$("cms-preview").src=page+"?cms=images-1";}
+function loadPreview(){$("cms-preview").src=page+"?cms=editorial-2";}
 function previewApply(){
   const w=$("cms-preview").contentWindow;if(!w||!draft)return;
   try{w.cmsPreview?.(draft.content,$("cms-lang").value);if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));}catch(e){console.warn("Preview",e);}

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,480;9..144,600&family=Outfit:wght@360;500;650&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=rounded-1" />
-  <link rel="stylesheet" href="css/cms-public.css?v=multiline-1" />
+  <link rel="stylesheet" href="css/cms-public.css?v=editorial-2" />
 </head>
 <body class="home cms-home">
   <header class="nav">
@@ -61,7 +61,7 @@
         <div class="fact"><b data-i18n="fact_beach_value">650 m</b><span data-i18n="fact_beach">písečná pláž Santa Barbara</span></div>
         <div class="fact"><b data-i18n="fact_size_value">23 m²</b><span data-i18n="fact_size">každé studio pro dvě osoby</span></div>
         <div class="fact"><b data-i18n="fact_tavern_value">80 m</b><span data-i18n="fact_tavern">taverna s domácí kuchyní</span></div>
-        <div class="fact"><b data-i18n="fact_price_value">45–55 €</b><span data-i18n="fact_price">za noc, podle měsíce</span></div>
+        <div class="fact"><b data-cms-price-range>45–55 €</b><span data-i18n="fact_price">za noc, podle měsíce</span></div>
       </div>
     </div>
   </div>
@@ -85,7 +85,7 @@
 
   <section id="pribeh">
     <div class="wrap split">
-      <div class="story-frame"><img data-cms-image="index-1" class="parallax-img" src="img/pobliz/05.jpg" alt="Klidná část ostrova" /></div>
+      <div class="story-frame cms-photo-frame"><img data-cms-image="index-1" src="img/pages/cms-890608a5-2f32-44d5-8c78-a0250ef81e3a.jpg" alt="Dům Filemon a Baucis" /></div>
       <div class="prose reveal">
         <p class="eyebrow" data-i18n="story_eye">Dům, ne hotel</p>
         <h2 data-i18n="story_h2">Klidná část ostrova. Vzbudí vás spíš kohout než diskotéka.</h2>
@@ -99,7 +99,7 @@
   </section>
 
   <section id="plaze">
-    <div class="wrap split">
+    <div class="wrap beach-layout">
       <div class="prose reveal">
         <p class="eyebrow">Santa Barbara / Marathias</p>
         <h2 data-i18n="beach_h2">Kilometry písku. U barů, nebo skoro sami pod útesem.</h2>
@@ -109,7 +109,16 @@
           <p><a class="btn btn-sea" href="galerie.html" data-i18n="beach_gal">Galerie: u nás, poblíž, opodál, různé</a></p>
         </div>
       </div>
-      <div class="story-frame"><img data-cms-image="index-2" class="parallax-img" src="img/unas/17.jpg" alt="Santa Barbara - průzračná voda" /></div>
+      <div class="beach-pair">
+        <figure>
+          <div class="story-frame cms-photo-frame"><img data-cms-image="index-5" src="img/unas/10.jpg" alt="Pláž Santa Barbara s lehátky" loading="lazy" /></div>
+          <figcaption data-i18n="beach_organized_caption">Pláž s lehátky</figcaption>
+        </figure>
+        <figure>
+          <div class="story-frame cms-photo-frame"><img data-cms-image="index-2" src="img/unas/13.jpg" alt="Pláž Santa Barbara pod útesem" loading="lazy" /></div>
+          <figcaption data-i18n="beach_natural_caption">Klid pod útesem</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -133,7 +142,7 @@
       </div>
       <div class="studios">
         <article class="card">
-          <div class="media"><img data-cms-image="index-3" class="parallax-img" src="img/filemon/06.jpg" alt="Studio Filemon" /></div>
+          <div class="media cms-photo-frame"><img data-cms-image="index-3" src="img/filemon/04.jpg" alt="Terasa studia Filemon" /></div>
           <div class="body reveal">
             <span class="tag" data-i18n="tag_filemon">východ · větší terasa</span>
             <h3>Studio Filemon</h3>
@@ -144,7 +153,7 @@
           </div>
         </article>
         <article class="card">
-          <div class="media"><img data-cms-image="index-4" class="parallax-img" src="img/baucis/02.jpg" alt="Studio Baucis" /></div>
+          <div class="media cms-photo-frame"><img data-cms-image="index-4" src="img/baucis/02.jpg" alt="Studio Baucis" /></div>
           <div class="body reveal">
             <span class="tag" data-i18n="tag_baucis">západ · olivové háje</span>
             <h3>Studio Baucis</h3>
@@ -209,7 +218,7 @@
     </div>
   </footer>
   <script src="js/i18n.js"></script>
-  <script src="js/cms-content.js?v=images-1"></script>
-  <script src="js/site.js"></script>
+  <script src="js/cms-content.js?v=editorial-2"></script>
+  <script src="js/site.js?v=editorial-2"></script>
 </body>
 </html>
