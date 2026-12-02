@@ -1,19 +1,19 @@
 {
   "index-1": {
     "path": "img/pages/cms-890608a5-2f32-44d5-8c78-a0250ef81e3a.jpg",
-    "alt": "Klidná část ostrova",
+    "alt": "Dům Filemon a Baucis – Korfu",
     "fit": "contain",
     "position": "50% 50%"
   },
   "index-2": {
     "path": "img/unas/13.jpg",
-    "alt": "Santa Barbara - průzračná voda",
+    "alt": "Přírodní pláž Santa Barbara pod útesem – Korfu",
     "fit": "cover",
     "position": "50% 50%"
   },
   "index-3": {
     "path": "img/filemon/04.jpg",
-    "alt": "Studio Filemon",
+    "alt": "Terasa studia Filemon – Korfu",
     "fit": "cover",
     "position": "50% 50%"
   },
@@ -54,8 +54,8 @@
     "position": "50% 50%"
   },
   "index-5": {
-    "path": "img/unas/17.jpg",
-    "alt": "Santa Barbara / Marathias",
+    "path": "img/unas/10.jpg",
+    "alt": "Pláž Santa Barbara s lehátky – Korfu",
     "fit": "cover",
     "position": "50% 50%"
   }
