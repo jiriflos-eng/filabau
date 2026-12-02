@@ -1178,3 +1178,14 @@ select, input, textarea {
   .booking-detail-content { padding:18px; }
   .booking-detail .booking-detail-section { padding:14px; margin-top:12px; }
 }
+
+
+@keyframes brand-sun-spin {
+  0%, 90% { transform: rotate(0deg); }
+  97% { transform: rotate(-360deg); }
+  100% { transform: rotate(-360deg); }
+}
+.brand img { animation: brand-sun-spin 10s linear infinite; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .brand img { animation: none; }
+}
