@@ -60,15 +60,20 @@ function brandSvg() {
 }
 
 function initScrollStory() {
-  const reveals = document.querySelectorAll(".reveal");
-  if (reveals.length) {
+  const reveals = document.querySelectorAll(".reveal, .cms-home .cms-photo-frame");
+  if (reveals.length && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("story-ready");
+    reveals.forEach(el => el.classList.add("reveal"));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) e.target.classList.add("is-on");
+          if (e.isIntersecting) {
+            e.target.classList.add("is-on");
+            io.unobserve(e.target);
+          }
         });
       },
-      { threshold: 0.35, rootMargin: "-10% 0px -12% 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
     reveals.forEach((el) => io.observe(el));
   }

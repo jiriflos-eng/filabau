@@ -26,7 +26,8 @@ function cmsSizePhoto(el) {
  const fit=el.style.objectFit||"cover";
  const ratio=fit==="contain"?el.naturalWidth/el.naturalHeight:4/3;
  frame.style.aspectRatio=String(ratio);
- frame.style.setProperty("--cms-photo-max",cmsPhotoMaxWidth(el.naturalWidth,el.naturalHeight,fit,ratio)+"px");
+ const scale=Math.max(1,parseFloat(getComputedStyle(el).getPropertyValue("--cms-photo-scale"))||1);
+ frame.style.setProperty("--cms-photo-max",cmsPhotoMaxWidth(el.naturalWidth,el.naturalHeight,fit,ratio)/scale+"px");
 }
 function cmsApplyImages(){
  document.querySelectorAll("[data-cms-image]").forEach(el=>{

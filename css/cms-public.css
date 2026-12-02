@@ -108,15 +108,19 @@
   box-shadow:0 18px 36px -10px rgba(11,39,47,.32),0 5px 12px rgba(11,39,47,.12);
 }
 .cms-home .story-frame.cms-photo-frame > img { border-radius:inherit; }
-@supports (animation-timeline: view()) {
- @media (prefers-reduced-motion:no-preference) {
-  .cms-home .story-frame.cms-photo-frame {
-   animation:cms-photo-drift linear both;
-   animation-timeline:view(); animation-range:entry 0% exit 100%;
-  }
+/* Reveal once on entry; keep content visible without JavaScript or with reduced motion. */
+@media (prefers-reduced-motion:no-preference) {
+ .story-ready .cms-home .reveal {
+  opacity:0; transform:translateY(30px); animation:none;
+  transition:opacity .8s ease,transform .8s cubic-bezier(.2,.65,.3,1);
  }
+ .story-ready .cms-home .reveal.is-on { opacity:1; transform:none; animation:none; }
+ .story-ready .cms-home .beach-pair figure:nth-child(2) .reveal { transition-delay:.15s; }
 }
-@keyframes cms-photo-drift {
- from { transform:translateY(18px); }
- to { transform:translateY(-18px); }
+
+/* This uploaded photograph includes a thin white border in its pixels. */
+.cms-home .cms-photo-frame > img[src$="cms-890608a5-2f32-44d5-8c78-a0250ef81e3a.jpg"] {
+  --cms-photo-scale:1.02;
+  transform:scale(var(--cms-photo-scale));
+  border-radius:0;
 }
