@@ -28,8 +28,8 @@
 
 /* Broad watercolor background, readable beneath the heading. */
 .price-olive {
- width:80%; max-width:none; height:auto; right:-8px; top:0; opacity:.30;
+ width:56%; max-width:none; height:auto; right:-8px; top:0; opacity:.30;
  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 25%);
  mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
-@media(max-width:700px) { .price-olive { display:block; width:95%; opacity:.26; } }
+@media(max-width:700px) { .price-olive { display:block; width:66.5%; opacity:.26; } }

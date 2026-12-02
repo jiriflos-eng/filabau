@@ -33,20 +33,15 @@
 .cms-preview-edit .equipment-empty span:empty::before { content:'Prázdná položka — kliknutím obnovíte'; color:var(--muted); }
 .studios-page .extra-equipment:empty { display:none; }
 .studios-page .extra-equipment:not(:empty) { margin-top:12px; }
-.decoration-left,.decoration-right { width:min(clamp(80px,18vw,340px),max(0px,calc((min(100vw, var(--site-width, 1440px)) - 1060px)/2 - 20px))); opacity:.7; }
-.decoration-left { left:0; top:16%; }
-.decoration-right { right:0; bottom:10%; }
 @media(max-width:1100px){
  .studio-benefits { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:20px; }
  .studio-benefit:nth-child(3) { border-left:0; }
- .decoration-left,.decoration-right { width:28px; opacity:.35; }
  .studios-page .page-head { padding-right:180px; }
 }
 @media(max-width:700px){
  .studios-page .studios { grid-template-columns:minmax(0,1fr); }
  .studios-page .page-head { padding:74px 26px 26px; }
  .decoration-header { width:140px; top:0; opacity:.45; }
- .decoration-left,.decoration-right { display:none; }
  .studios-page .equip { columns:1; }
  .studio-benefit { padding:8px; gap:10px; }
  .studio-benefit .studio-icon { width:26px; height:26px; }
@@ -56,15 +51,8 @@
 
 /* Broad watercolor background, readable beneath the heading. */
 .decoration-header {
- width:80%; max-width:none; height:auto; right:-8px; top:0; opacity:.30;
+ width:56%; max-width:none; height:auto; right:-8px; top:0; opacity:.30;
  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 25%);
  mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
-@media(max-width:700px) { .decoration-header { display:block; width:95%; opacity:.26; } }
-
-/* Background illustrations: three times the previous 170px desktop width. */
-@media(min-width:701px) {
- .decoration-left,.decoration-right { width:clamp(300px,36vw,510px); max-width:50%; opacity:.22; }
- .decoration-left { -webkit-mask-image:linear-gradient(to right,#000,transparent); mask-image:linear-gradient(to right,#000,transparent); }
- .decoration-right { -webkit-mask-image:linear-gradient(to left,#000,transparent); mask-image:linear-gradient(to left,#000,transparent); }
-}
+@media(max-width:700px) { .decoration-header { display:block; width:66.5%; opacity:.26; } }
