@@ -1,0 +1,71 @@
+.studios-page main { --max:1060px; }
+.studios-page .page-head { padding-right:clamp(170px,23vw,300px); }
+.decoration-host { position:relative; isolation:isolate; }
+.decoration { position:absolute; pointer-events:none; z-index:0; object-fit:contain; }
+.decoration[hidden] { display:none; }
+.decoration-host > .wrap,.studios-page .page-head > :not(.decoration) { position:relative; z-index:1; }
+.decoration-header { right:0; top:12px; width:clamp(160px,24vw,300px); opacity:.7; }
+.studios-page .studios { gap:24px; margin-bottom:28px; align-items:stretch; }
+.studios-page .studios .card { padding:10px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:28px; box-shadow:0 10px 24px rgba(63,47,24,.08); }
+.studios-page .studios .card .cms-photo-frame.media { border-radius:20px; box-shadow:none; }
+.studios-page .studios .card .body { padding:18px 14px 14px; }
+.studios-page .tag { background:none; padding:0; font-size:.72rem; color:#856221; letter-spacing:.12em; text-transform:uppercase; }
+.studios-page .card h3 { font-family:Fraunces,serif; font-size:clamp(1.6rem,2.6vw,2rem); margin:7px 0; color:var(--color-text); }
+.studios-page .card p { margin:0; }
+.studio-benefits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin:30px 0 42px; }
+.studio-benefit { display:flex; align-items:flex-start; gap:14px; padding:8px 18px; }
+.studio-benefit + .studio-benefit { border-left:1px solid var(--color-border); }
+.studio-benefit p { margin:0; font-size:.92rem; line-height:1.55; }
+.studio-icon { width:26px; height:26px; flex:none; fill:none; stroke:var(--color-gold); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.studio-icon use { fill:none; }
+.studio-benefit .studio-icon { width:32px; height:32px; }
+.studios-page .equipment-section { padding:0; background:transparent; }
+.studios-page .equipment-section h2 { font-size:2rem; margin:0 0 20px; }
+.studios-page .equip { columns:2; column-gap:48px; margin:0; }
+.studios-page .equip li { display:flex; align-items:flex-start; gap:16px; padding:12px 0; break-inside:avoid; border-bottom:1px solid var(--color-border); }
+.studios-page .equip li::before { content:none; }
+.studios-page .equip .equipment-empty { display:none; }
+.equipment-extra-editor { display:none; }
+.cms-preview-edit .equipment-extra-editor { display:block; min-height:40px; margin:20px 0; white-space:pre-line; }
+.cms-preview-edit .equipment-extra-editor:empty::before { content:'Další vybavení: jeden řádek = jedna položka. Kliknutím upravíte.'; color:var(--muted); }
+.cms-preview-edit .equip .equipment-empty { display:flex; }
+.cms-preview-edit .equipment-empty span { min-height:28px; min-width:150px; }
+.cms-preview-edit .equipment-empty span:empty::before { content:'Prázdná položka — kliknutím obnovíte'; color:var(--muted); }
+.studios-page .extra-equipment:empty { display:none; }
+.studios-page .extra-equipment:not(:empty) { margin-top:12px; }
+.decoration-left,.decoration-right { width:min(clamp(80px,18vw,340px),max(0px,calc((min(100vw, var(--site-width, 1440px)) - 1060px)/2 - 20px))); opacity:.7; }
+.decoration-left { left:0; top:16%; }
+.decoration-right { right:0; bottom:10%; }
+@media(max-width:1100px){
+ .studio-benefits { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:20px; }
+ .studio-benefit:nth-child(3) { border-left:0; }
+ .decoration-left,.decoration-right { width:28px; opacity:.35; }
+ .studios-page .page-head { padding-right:180px; }
+}
+@media(max-width:700px){
+ .studios-page .studios { grid-template-columns:minmax(0,1fr); }
+ .studios-page .page-head { padding:74px 26px 26px; }
+ .decoration-header { width:140px; top:0; opacity:.45; }
+ .decoration-left,.decoration-right { display:none; }
+ .studios-page .equip { columns:1; }
+ .studio-benefit { padding:8px; gap:10px; }
+ .studio-benefit .studio-icon { width:26px; height:26px; }
+ .studio-benefits { margin-bottom:32px; }
+}
+@media(max-width:380px){.studio-benefits{grid-template-columns:1fr;}.studio-benefit + .studio-benefit{border-left:0;}}
+
+/* Larger watercolor, fading towards the copy to preserve readability. */
+.decoration-header {
+ width:clamp(320px,40vw,480px); height:auto; right:-8px; top:0; opacity:.5;
+ -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.3) 35%,#000 85%);
+ mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.3) 35%,#000 85%);
+}
+@media(max-width:900px) { .decoration-header { width:340px; opacity:.38; } }
+@media(max-width:700px) { .decoration-header { display:block; width:220px; opacity:.25; } }
+
+/* Background illustrations: three times the previous 170px desktop width. */
+@media(min-width:701px) {
+ .decoration-left,.decoration-right { width:clamp(300px,36vw,510px); max-width:50%; opacity:.22; }
+ .decoration-left { -webkit-mask-image:linear-gradient(to right,#000,transparent); mask-image:linear-gradient(to right,#000,transparent); }
+ .decoration-right { -webkit-mask-image:linear-gradient(to left,#000,transparent); mask-image:linear-gradient(to left,#000,transparent); }
+}

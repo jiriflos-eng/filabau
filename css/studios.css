@@ -54,14 +54,13 @@
 }
 @media(max-width:380px){.studio-benefits{grid-template-columns:1fr;}.studio-benefit + .studio-benefit{border-left:0;}}
 
-/* Larger watercolor, fading towards the copy to preserve readability. */
+/* Broad watercolor background, readable beneath the heading. */
 .decoration-header {
- width:clamp(320px,40vw,480px); height:auto; right:-8px; top:0; opacity:.5;
- -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.3) 35%,#000 85%);
- mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.3) 35%,#000 85%);
+ width:80%; max-width:none; height:auto; right:-8px; top:0; opacity:.30;
+ -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 25%);
+ mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
-@media(max-width:900px) { .decoration-header { width:340px; opacity:.38; } }
-@media(max-width:700px) { .decoration-header { display:block; width:220px; opacity:.25; } }
+@media(max-width:700px) { .decoration-header { display:block; width:95%; opacity:.26; } }
 
 /* Background illustrations: three times the previous 170px desktop width. */
 @media(min-width:701px) {
