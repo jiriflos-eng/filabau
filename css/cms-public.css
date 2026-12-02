@@ -373,6 +373,11 @@ body.content-page,body.cms-home {
   transition:background .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease,backdrop-filter .28s ease;
 }
 .cms-home > .nav:not(.solid) { color:#fff; }
+.cms-home > .nav:not(.solid) .nav-links a:is(.is-current,.active):not(.btn) {
+  color:#ffe39b;
+  font-weight:700;
+  text-shadow:0 1px 5px rgba(0,0,0,.42);
+}
 .cms-home > .nav.solid {
   border-color:var(--color-border);
   background:rgba(255,250,243,.98);
