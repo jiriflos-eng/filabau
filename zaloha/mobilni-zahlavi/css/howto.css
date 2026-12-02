@@ -1,0 +1,28 @@
+/* Travel page layout, preserving CMS-bound copy and the live OpenStreetMap iframe. */
+.howto-page .page-head { position:relative; overflow:hidden; padding-right:42%; min-height:210px; }
+.howto-page .page-head > :not(.travel-illustration) { position:relative; z-index:1; }
+.travel-illustration { position:absolute; z-index:0; pointer-events:none; right:0; bottom:0; width:62%; height:100%; object-fit:contain; object-position:right bottom; }
+.howto-page .location-card { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; gap:32px; padding:28px; margin-bottom:28px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:24px; box-shadow:0 10px 24px rgba(63,47,24,.07); }
+.howto-page .location-card h2 { font-family:Fraunces,serif; color:var(--color-text); font-size:clamp(1.7rem,2.4vw,2.2rem); }
+.howto-page .location-card .h-ico,.howto-page .travel-card .h-ico { color:var(--color-gold); fill:none; stroke:currentColor; stroke-width:1.6; }
+.howto-page .location-card .story-frame { min-height:300px; height:300px; border-radius:18px; overflow:hidden; box-shadow:0 8px 20px rgba(16,36,59,.12); }
+.howto-page .location-card iframe { display:block; width:100%; height:100%; border:0; }
+.howto-page .location-card a { color:var(--color-text); font-weight:650; }
+.howto-page .travel-card { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:36px; align-content:start; }
+.howto-page .travel-card h2 { grid-column:1/-1; font-family:Fraunces,serif; color:var(--color-text); margin-bottom:18px; }
+.howto-page .travel-card p { margin:0 0 16px; max-width:none; }
+.howto-page .travel-card h3 { grid-column:1/-1; font-family:Fraunces,serif; color:var(--color-text); margin:16px 0 14px; }
+.howto-page .travel-card h3 ~ p { grid-column:1/-1; }
+.howto-page .travel-card { background:var(--color-surface); border:1px solid var(--color-border); box-shadow:0 10px 24px rgba(63,47,24,.07); }
+@media(max-width:850px) {
+ .howto-page .location-card { grid-template-columns:1fr; gap:20px; }
+ .howto-page .location-card .story-frame { height:280px; min-height:280px; }
+ .howto-page .travel-card { grid-template-columns:1fr; }
+ .howto-page .travel-card p { grid-column:1; }
+}
+@media(max-width:700px) {
+ .howto-page .page-head { min-height:180px; padding:28px 26px 110px; }
+ .travel-illustration { width:68%; height:65%; opacity:.8; }
+ .howto-page .location-card { padding:20px; }
+ .howto-page .location-card .story-frame { height:250px; min-height:250px; }
+}

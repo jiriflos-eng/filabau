@@ -32,3 +32,10 @@
  .info-page .nums>div:nth-last-child(2) { border-bottom:1px solid #e8c9bc; }
  .info-page .embassy-card p { columns:1; }
 }
+
+/* Mobile headers keep the art large and layered behind the copy. */
+@media(max-width:700px) {
+ .info-page .page-head { min-height:0; padding:26px; }
+ .info-illustration { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.24; object-fit:contain; object-position:right bottom; }
+ .info-page .page-head > :not(:is(.info-illustration)) { position:relative; z-index:1; }
+}

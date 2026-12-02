@@ -26,3 +26,10 @@
  .howto-page .location-card { padding:20px; }
  .howto-page .location-card .story-frame { height:250px; min-height:250px; }
 }
+
+/* Mobile headers keep the art large and layered behind the copy. */
+@media(max-width:700px) {
+ .howto-page .page-head { min-height:0; padding:26px; }
+ .travel-illustration { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.24; object-fit:contain; object-position:right bottom; }
+ .howto-page .page-head > :not(:is(.travel-illustration)) { position:relative; z-index:1; }
+}

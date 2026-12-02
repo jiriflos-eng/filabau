@@ -56,3 +56,10 @@
  mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
 @media(max-width:700px) { .decoration-header { display:block; width:66.5%; opacity:.26; } }
+
+/* Mobile headers keep the art large and layered behind the copy. */
+@media(max-width:700px) {
+ .studios-page .page-head { min-height:0; padding:26px; }
+ .decoration-header { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.24; object-fit:contain; object-position:right bottom; }
+ .studios-page .page-head > :not(:is(.decoration-header)) { position:relative; z-index:1; }
+}
