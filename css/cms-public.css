@@ -101,3 +101,22 @@
  .cms-home .hero-bg { visibility:hidden; }
  .cms-home .hero-stage { background:var(--sea-deep) url('../img/hero-poster.jpg') center/cover no-repeat; }
 }
+
+/* Rounded clipping belongs to the photo; clip-path would also cut off its shadow. */
+.cms-home .story-frame.cms-photo-frame {
+  clip-path:none; border-radius:24px; overflow:hidden;
+  box-shadow:0 18px 36px -10px rgba(11,39,47,.32),0 5px 12px rgba(11,39,47,.12);
+}
+.cms-home .story-frame.cms-photo-frame > img { border-radius:inherit; }
+@supports (animation-timeline: view()) {
+ @media (prefers-reduced-motion:no-preference) {
+  .cms-home .story-frame.cms-photo-frame {
+   animation:cms-photo-drift linear both;
+   animation-timeline:view(); animation-range:entry 0% exit 100%;
+  }
+ }
+}
+@keyframes cms-photo-drift {
+ from { transform:translateY(18px); }
+ to { transform:translateY(-18px); }
+}

@@ -24,7 +24,9 @@ function cmsSizePhoto(el) {
  const frame=el.closest(".cms-photo-frame");
  if(!frame||!el.naturalWidth||!el.naturalHeight)return;
  const fit=el.style.objectFit||"cover";
- frame.style.setProperty("--cms-photo-max",cmsPhotoMaxWidth(el.naturalWidth,el.naturalHeight,fit)+"px");
+ const ratio=fit==="contain"?el.naturalWidth/el.naturalHeight:4/3;
+ frame.style.aspectRatio=String(ratio);
+ frame.style.setProperty("--cms-photo-max",cmsPhotoMaxWidth(el.naturalWidth,el.naturalHeight,fit,ratio)+"px");
 }
 function cmsApplyImages(){
  document.querySelectorAll("[data-cms-image]").forEach(el=>{
