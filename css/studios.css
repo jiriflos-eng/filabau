@@ -63,3 +63,20 @@
  .decoration-header { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.48; -webkit-mask-image:none; mask-image:none; filter:drop-shadow(0 1px 1px rgba(16,36,59,.12)); object-fit:contain; object-position:right bottom; }
  .studios-page .page-head > :not(:is(.decoration-header)) { position:relative; z-index:1; }
 }
+
+
+/* Replacement watercolor for the Studios page header. */
+.studios-page .page-head .decoration-header {
+  width:100%; max-width:none; height:100%; top:auto; right:0; bottom:0;
+  opacity:.64; object-fit:cover; object-position:right 56%;
+  -webkit-mask-image:linear-gradient(to right,transparent 28%,#000 60%);
+  mask-image:linear-gradient(to right,transparent 28%,#000 60%);
+}
+@media(max-width:700px) {
+  .studios-page .page-head .decoration-header {
+    width:116%; height:100%; top:auto; right:-4%; bottom:0;
+    opacity:.46; object-fit:cover; object-position:right 58%;
+    -webkit-mask-image:linear-gradient(to right,transparent 14%,#000 58%);
+    mask-image:linear-gradient(to right,transparent 14%,#000 58%);
+  }
+}
