@@ -62,8 +62,8 @@
 .price-page .page-head { min-height:220px; }
 .price-page .page-head .price-art {
   width:min(68%,740px); max-width:none; height:100%;
-  right:0; top:50%; transform:translateY(-50%); opacity:.82;
-  object-fit:contain; object-position:right center;
+  right:0; top:auto; bottom:0; transform:none; opacity:.82;
+  object-fit:contain; object-position:right bottom;
   -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 24%);
   mask-image:linear-gradient(to right,transparent 0%,#000 24%);
 }
@@ -79,8 +79,8 @@
 @media(max-width:700px) {
   .price-page .page-head { min-height:210px; padding:24px; }
   .price-page .page-head .price-art {
-    width:94%; height:100%; max-height:none; top:0; right:-8%;
-    transform:none; opacity:.68; object-fit:contain; object-position:right center;
+    width:94%; height:100%; max-height:none; top:auto; right:0; bottom:0;
+    transform:none; opacity:.68; object-fit:contain; object-position:right bottom;
     -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 28%);
     mask-image:linear-gradient(to right,transparent 0%,#000 28%);
   }
