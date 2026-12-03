@@ -73,7 +73,7 @@
 .price-page .season-peak { --accent:#a2442b; --tint:#f2d1c3; }
 .price-page .season-card {
   border-color:color-mix(in srgb,var(--accent) 48%,transparent);
-  background:linear-gradient(145deg,var(--tint),color-mix(in srgb,var(--white) 34%,var(--tint)) 100%);
+  background:linear-gradient(180deg,var(--tint) 0%,color-mix(in srgb,var(--white) 66%,var(--tint)) 62%,var(--white) 100%);
   box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 15%,transparent);
 }
 @media(max-width:700px) {
