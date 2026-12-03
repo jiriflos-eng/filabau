@@ -1,7 +1,7 @@
 /* Only the price page uses this stylesheet. */
 .price-page .page-head { padding-right:clamp(26px,5vw,54px); }
-.price-page .page-head > :not(.price-olive) { position:relative; }
-.price-olive { position:absolute; width:clamp(160px,22vw,260px); height:auto; object-fit:contain; right:12px; top:20px; opacity:.65; pointer-events:none; }
+.price-page .page-head > :not(.price-art) { position:relative; }
+.price-art { position:absolute; width:clamp(160px,22vw,260px); height:auto; object-fit:contain; right:12px; top:20px; opacity:.65; pointer-events:none; }
 .season-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 .season-card { --accent:#24657c; --tint:#edf3f4; padding:30px 24px; border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); border-radius:24px; background:linear-gradient(var(--tint),var(--white) 55%); box-shadow:0 10px 24px rgba(11,39,47,.07); text-align:center; display:flex; flex-direction:column; min-width:0; }
 .season-summer { --accent:#89661c; --tint:#f8f0df; }
@@ -23,16 +23,16 @@
 .price-details [data-i18n="ac"] { font-weight:650; color:var(--sea); }
 .price-action { text-align:center; margin-top:28px; }
 .price-action .btn { padding:16px 38px; min-width:240px; }
-@media(max-width:900px) { .season-cards { gap:16px; } .season-card { padding:24px 16px; } .price-page .page-head { padding-right:clamp(26px,5vw,54px); } .price-olive { width:100px; } }
-@media(max-width:700px) { .season-cards { grid-template-columns:minmax(0,1fr); } .season-card { padding:28px; } .season-months { min-height:0; } .season-price { font-size:3.8rem; } .price-page .page-head { padding:clamp(26px,5vw,54px); } .price-olive { display:none; } .price-action .btn { min-width:0; max-width:100%; } }
+@media(max-width:900px) { .season-cards { gap:16px; } .season-card { padding:24px 16px; } .price-page .page-head { padding-right:clamp(26px,5vw,54px); } .price-art { width:100px; } }
+@media(max-width:700px) { .season-cards { grid-template-columns:minmax(0,1fr); } .season-card { padding:28px; } .season-months { min-height:0; } .season-price { font-size:3.8rem; } .price-page .page-head { padding:clamp(26px,5vw,54px); } .price-art { display:none; } .price-action .btn { min-width:0; max-width:100%; } }
 
 /* Broad watercolor background, readable beneath the heading. */
-.price-olive {
+.price-art {
  width:56%; max-width:660px; height:auto; right:0; top:0; opacity:.30;
  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 25%);
  mask-image:linear-gradient(to right,transparent 0%,#000 25%);
 }
-@media(max-width:700px) { .price-olive { display:block; width:56%; opacity:.26; } }
+@media(max-width:700px) { .price-art { display:block; width:56%; opacity:.26; } }
 
 /* Compact pricing cards while keeping every editable price legible. */
 .season-cards { max-width:860px; margin-inline:auto; gap:16px; }
@@ -53,6 +53,35 @@
 /* Mobile headers keep the art large and layered behind the copy. */
 @media(max-width:700px) {
  .price-page .page-head { min-height:0; padding:26px; }
- .price-olive { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.48; -webkit-mask-image:none; mask-image:none; filter:drop-shadow(0 1px 1px rgba(16,36,59,.12)); object-fit:contain; object-position:right bottom; }
- .price-page .page-head > :not(:is(.price-olive)) { position:relative; z-index:1; }
+ .price-art { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.48; -webkit-mask-image:none; mask-image:none; filter:drop-shadow(0 1px 1px rgba(16,36,59,.12)); object-fit:contain; object-position:right bottom; }
+ .price-page .page-head > :not(:is(.price-art)) { position:relative; z-index:1; }
+}
+
+
+/* More vivid season colors and the new watercolor beach header art. */
+.price-page .page-head { min-height:220px; }
+.price-page .page-head .price-art {
+  width:min(68%,740px); max-width:none; height:100%;
+  right:0; top:50%; transform:translateY(-50%); opacity:.82;
+  object-fit:contain; object-position:right center;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 24%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 24%);
+}
+.price-page .page-head > :not(.price-art) { position:relative; z-index:1; }
+.price-page .season-low { --accent:#176381; --tint:#d7edf4; }
+.price-page .season-summer { --accent:#8b5b05; --tint:#f3dfaa; }
+.price-page .season-peak { --accent:#a2442b; --tint:#f2d1c3; }
+.price-page .season-card {
+  border-color:color-mix(in srgb,var(--accent) 48%,transparent);
+  background:linear-gradient(145deg,var(--tint),color-mix(in srgb,var(--white) 34%,var(--tint)) 100%);
+  box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 15%,transparent);
+}
+@media(max-width:700px) {
+  .price-page .page-head { min-height:210px; padding:24px; }
+  .price-page .page-head .price-art {
+    width:94%; height:100%; max-height:none; top:0; right:-8%;
+    transform:none; opacity:.68; object-fit:contain; object-position:right center;
+    -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 28%);
+    mask-image:linear-gradient(to right,transparent 0%,#000 28%);
+  }
 }
