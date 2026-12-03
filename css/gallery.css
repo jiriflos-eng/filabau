@@ -28,3 +28,16 @@
  .gallery-illustration { display:block; width:88%; max-width:none; height:100%; top:0; right:-7%; bottom:0; opacity:.48; -webkit-mask-image:none; mask-image:none; filter:drop-shadow(0 1px 1px rgba(16,36,59,.12)); object-fit:contain; object-position:right bottom; }
  .gallery-page .page-head > :not(:is(.gallery-illustration)) { position:relative; z-index:1; }
 }
+
+
+/* Enlarge the header watercolor by 50%, anchored to the bottom right. */
+.gallery-page .page-head .gallery-illustration {
+  width:81%; height:150%; top:auto; right:0; bottom:0;
+  object-position:right bottom;
+}
+@media(max-width:700px) {
+  .gallery-page .page-head .gallery-illustration {
+    width:132%; height:150%; top:auto; right:0; bottom:0;
+    object-position:right bottom;
+  }
+}
