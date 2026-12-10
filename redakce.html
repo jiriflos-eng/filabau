@@ -47,9 +47,18 @@
     <button type="button" data-season-step="-1" aria-controls="cms-season-end-month" aria-label="Snížit měsíc konce sezóny">▼</button>
   </div>
 </fieldset>
+<fieldset id="cms-min-stay" class="cms-season-date" hidden>
+  <legend>Minimální délka pobytu</legend>
+  <div class="cms-season-stepper">
+    <label for="cms-min-nights">Nocí</label>
+    <button type="button" data-season-step="1" aria-controls="cms-min-nights" aria-label="Zvýšit minimální počet nocí">▲</button>
+    <input id="cms-min-nights" type="number" inputmode="numeric" min="1" max="366" step="1" required disabled />
+    <button type="button" data-season-step="-1" aria-controls="cms-min-nights" aria-label="Snížit minimální počet nocí">▼</button>
+  </div>
+</fieldset>
 <button class="btn btn-sea" type="submit">Použít v náhledu</button>
 </form>
 <p id="cms-season-note" role="status" aria-live="polite"></p>
 </section>
 </div></main>
-<script src="js/calendar-range.js"></script><script src="js/cms-admin.js?v=deployment-status-1"></script></body></html>
+<script src="js/calendar-range.js"></script><script src="js/cms-admin.js?v=minimum-stay-1"></script></body></html>

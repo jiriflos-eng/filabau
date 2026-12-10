@@ -59,6 +59,9 @@ test("GitHub-backed booking lifecycle, authenticated encryption and SHA conflict
   const ranged=await (await call("/calendar")).json();
   assert.equal(ranged.season.startMonth,8);assert.ok(ranged.calendarWindows.every(w=>w.from.endsWith("08-01")||w.year===new Date().getUTCFullYear()));
   assert.equal((await call("/pending","POST",{...p,requestId:"FB-test-outside-12345"})).status,400);
+  calendarRange={minNights:7};
+  assert.equal((await (await call("/calendar")).json()).minNights,7);
+  assert.equal((await call("/pending","POST",{...p,requestId:"FB-test-short-stay-12345"})).status,400);
   calendarRange={};
   displayMode="unexpected";assert.ok((await (await call("/calendar")).json()).stays.every(s=>s.name===""));
   displayMode="name";configUnavailable=true;
@@ -97,13 +100,14 @@ test("CMS publishes season dates without changing other config and rejects stale
  try{
   assert.equal((await call("/cms")).status,401);
   const draft=await (await call("/cms","GET",undefined,true)).json();
-  assert.deepEqual(draft.season,{seasonStart:"04-20",seasonEnd:"10-15"});
+  assert.deepEqual(draft.season,{seasonStart:"04-20",seasonEnd:"10-15",minNights:5});
   const payload={...draft,uploads:[]};
   const save=season=>call("/cms","PUT",{...payload,season},true);
   assert.equal((await save({seasonStart:"04-31",seasonEnd:"09-20"})).status,400);
   assert.equal((await save({seasonStart:"10-01",seasonEnd:"09-20"})).status,400);
   assert.equal(writes,0);
-  const dates={seasonStart:"05-10",seasonEnd:"09-20"};
+  assert.equal((await save({seasonStart:"05-10",seasonEnd:"09-20",minNights:0})).status,400);
+  const dates={seasonStart:"05-10",seasonEnd:"09-20",minNights:7};
   const result=await save(dates);
   assert.equal(result.status,200);
   assert.deepEqual((await result.json()).season,dates);

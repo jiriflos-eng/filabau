@@ -1,4 +1,4 @@
-import {bookingCalendarSettings} from "./calendar-range.js";
+import {bookingCalendarSettings,bookingMinimumNights} from "./calendar-range.js";
 
 // CMS writes only allowlisted content, gallery metadata and new JPEGs.
 const ALBUMS=["unas","pobliz","opodal","ruzne","filemon","baucis"], LANGS=["cs","en","de","fr","it","es","pl"];
@@ -72,7 +72,7 @@ function revisionOf(s){
 }
 function seasonOf(config){
   const {seasonStart,seasonEnd}=bookingCalendarSettings(config.calendar);
-  return {seasonStart,seasonEnd};
+  return {seasonStart,seasonEnd,minNights:bookingMinimumNights(config.calendar)};
 }
 async function publish(env,p){
   if(!p||!p.revision||!Array.isArray(p.uploads))return fail("Neplatný požadavek.");
@@ -82,7 +82,12 @@ async function publish(env,p){
     let config;
     if(Object.hasOwn(p,"season")){
       if(p.revision.config!==s.config.sha)return fail("Nastavení kalendáře se mezitím změnilo. Načtěte aktuální verzi.",409);
-      if(!sameKeys(p.season,["seasonStart","seasonEnd"])||typeof p.season.seasonStart!=="string"||typeof p.season.seasonEnd!=="string")return fail("Zadejte začátek i konec sezóny.");
+      const keys=["seasonStart","seasonEnd",...(p.season&&Object.hasOwn(p.season,"minNights")?["minNights"]:[])];
+      if(!sameKeys(p.season,keys)||typeof p.season.seasonStart!=="string"||typeof p.season.seasonEnd!=="string")return fail("Zadejte začátek i konec sezóny.");
+      if(keys.includes("minNights")){
+        if(!Number.isInteger(p.season.minNights))return fail("Minimální počet nocí musí být celé číslo od 1 do 366.");
+        try{bookingMinimumNights(p.season);}catch(_){return fail("Minimální počet nocí musí být od 1 do 366.");}
+      }
       config={...s.config.data,calendar:{...s.config.data.calendar,...p.season}};
       try{seasonOf(config);}catch(_){return fail("Zadejte platná data. Začátek sezóny musí předcházet konci.");}
     }

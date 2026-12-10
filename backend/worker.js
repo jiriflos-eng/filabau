@@ -1,4 +1,4 @@
-import {bookingToday,bookingCalendarSettings,bookingCalendarWindows,bookingEffectiveSeason,bookingWindowAllows} from "./calendar-range.js";
+import {bookingMinimumNights,bookingToday,bookingCalendarSettings,bookingCalendarWindows,bookingEffectiveSeason,bookingWindowAllows} from "./calendar-range.js";
 import {handleCMS} from "./cms.js";
 // GitHub is the authoritative store; encrypted admin data and public availability commit atomically.
 const STUDIOS=["filemon","baucis"];
@@ -41,7 +41,7 @@ async function calendarView(d,env,raw){
   if(raw===undefined){try{raw=await readCalendarConfig(env);}catch(_){raw={};}}
   const mode=raw.displayMode==="name"?"name":"status";
   const settings=bookingCalendarSettings(raw,d.season);
-  return {...publicData(d,mode),displayMode:mode,season:bookingEffectiveSeason(settings),calendarWindows:bookingCalendarWindows(settings),calendarSettings:settings};
+  return {...publicData(d,mode),minNights:bookingMinimumNights(raw,d.minNights),displayMode:mode,season:bookingEffectiveSeason(settings),calendarWindows:bookingCalendarWindows(settings),calendarSettings:settings};
 }
 function inSeason(s,season){
   const y=s.arrival.slice(0,4),md=(m,d)=>String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
@@ -58,9 +58,10 @@ function addPending(d,p,calendarConfig={}){
   const settings=bookingCalendarSettings(calendarConfig,d.season);
   const windows=bookingCalendarWindows(settings,today);
   const season=bookingEffectiveSeason(settings);
+  const minimum=bookingMinimumNights(calendarConfig,d.minNights);
   const next=[];
   for(const x of p.stays){
-    if(!x||!STUDIOS.includes(x.studio)||seen.has(x.studio)||!date(x.arrival)||!date(x.departure)||!bookingWindowAllows(windows,x.arrival,x.departure,today)||nights(x.arrival,x.departure)<d.minNights||!inSeason(x,season))return {error:"Invalid dates",status:400};
+    if(!x||!STUDIOS.includes(x.studio)||seen.has(x.studio)||!date(x.arrival)||!date(x.departure)||!bookingWindowAllows(windows,x.arrival,x.departure,today)||nights(x.arrival,x.departure)<minimum||!inSeason(x,season))return {error:"Invalid dates",status:400};
     seen.add(x.studio);
     if(d.stays.some(s=>overlap(s,x)))return {error:"Dates no longer available",status:409};
     next.push({id:crypto.randomUUID(),studio:x.studio,arrival:x.arrival,departure:x.departure,name:p.name.trim(),email:p.email.trim(),phone:p.phone.trim(),message:p.message,channel:p.channel,requestId:p.requestId,status:"pending",createdAt});

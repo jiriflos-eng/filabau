@@ -396,6 +396,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const activeYear=DATA.calendarSettings?bookingSeasonYear(DATA.calendarSettings):seasonYear();
   YEAR=years.includes(activeYear)?activeYear:(years[0]??activeYear);
   fillSeasonYears(YEAR);
+  document.querySelector('[data-i18n="book_lead"]').textContent=t("book_lead",{minNights:DATA.minNights||5});
   if (INQUIRY_DELIVERY) {
     const phone = document.getElementById("delivery-phone");
     phone.textContent = "+" + INQUIRY_DELIVERY.whatsapp.phone;

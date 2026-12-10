@@ -1,3 +1,8 @@
+export function bookingMinimumNights(config, fallback=5){
+  const value=config?.minNights??fallback;
+  if(!Number.isInteger(value)||value<1||value>366)throw Error("Invalid minimum stay");
+  return value;
+}
 export function bookingToday(now=new Date()){
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
   const part=k=>parts.find(p=>p.type===k).value;

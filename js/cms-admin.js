@@ -56,6 +56,10 @@ function loadSeason(){
     $(`cms-season-${date}-day`).value=day;
     updateSeasonDayLimit(date);
   }
+  const minimum=$("cms-min-nights");
+  minimum.disabled=!Number.isInteger(draft.season.minNights);
+  $("cms-min-stay").hidden=minimum.disabled;
+  minimum.value=minimum.disabled?"":draft.season.minNights;
 }
 function updateSeasonDayLimit(date){
   const month=$(`cms-season-${date}-month`);
@@ -92,11 +96,13 @@ if(seasonForm){
     try{
       const seasonStart=seasonInput("start"),seasonEnd=seasonInput("end");
       bookingCalendarSettings({seasonStart,seasonEnd});
-      if(draft.season.seasonStart!==seasonStart||draft.season.seasonEnd!==seasonEnd){
-        draft.season={seasonStart,seasonEnd};seasonDirty=true;changed();
+      const minimum=$("cms-min-nights");
+      const next={seasonStart,seasonEnd,...(minimum.disabled?{}:{minNights:minimum.valueAsNumber})};
+      if(Object.entries(next).some(([key,value])=>draft.season[key]!==value)){
+        draft.season=next;seasonDirty=true;changed();
       }
       seasonInputDirty=false;sync();previewApply();
-      $("cms-season-note").textContent="Rozsah je připravený. Náhled úvodní stránky a ceníku najdete v záložce Texty stránek. Uloží ho tlačítko Publikovat změny.";
+      $("cms-season-note").textContent="Nastavení je připravené. Změny uloží tlačítko Publikovat změny.";
     }catch(_){
       $("cms-season-note").textContent="Zadejte platná data. Začátek sezóny musí předcházet konci.";
     }
@@ -226,6 +232,7 @@ function loadText(){
     $("cms-value").value=selectedKey?draft.content.cs[selectedKey]||"":"";
     $("cms-key-note").textContent=selectedKey==="studio_equipment_extra"?"Každý řádek vytvoří jednu další položku. Smazáním řádku ji odeberete.":/^eq\d+$/.test(selectedKey)?"Smazáním textu položku skryjete. Doplněním textu ji obnovíte.":selectedKey?"Klíč: "+selectedKey:"";
   }
+  if(selectedKey==="meta_nights_b")$("cms-key-note").textContent="Značka {minNights} doplní minimální počet nocí z kalendáře.";
   if(selectedKey==="season_h2"||selectedKey==="may_note"){
     const marker=selectedKey==="season_h2"?"{seasonDates}":"{seasonStartNote}";
     $("cms-key-note").textContent="Text můžete upravit. Značka "+marker+" doplní termín z kalendáře.";

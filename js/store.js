@@ -82,6 +82,10 @@ async function loadBookings() {
 function preparePublicCalendar(data){
   if(typeof bookingCalendarSettings!=="function")return data;
   const settings=data.calendarSettings||bookingCalendarSettings(typeof bookingSettings!=="undefined"?bookingSettings?.calendar||{}:{},data.season);
+  if(!data.calendarSettings&&typeof bookingSettings!=="undefined"){
+    const minimum=bookingSettings?.calendar?.minNights;
+    if(Number.isInteger(minimum)&&minimum>=1&&minimum<=366)data.minNights=minimum;
+  }
   data.season=bookingEffectiveSeason(settings);
   data.calendarWindows=bookingCalendarWindows(settings);
   return data;

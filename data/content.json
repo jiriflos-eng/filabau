@@ -117,7 +117,7 @@
     "meta_flights": "přímé lety Ryanair",
     "meta_flights_b": "Praha → Korfu",
     "meta_nights": "délku si volíte sami",
-    "meta_nights_b": "od 5 nocí",
+    "meta_nights_b": "Minimum nocí: {minNights}",
     "meta_season": "sezóna",
     "mosquitoes": "Jako skoro všude v Řecku i u nás večer létají komáři. Studia mají sítě ve dveřích a oknech, takže by vás neměli trápit. Přesto se hodí „komárobijec“ do zásuvky a repelent na cestu do taverny či večerní posezení venku.",
     "name_eye": "Jméno domu",

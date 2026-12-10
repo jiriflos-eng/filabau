@@ -6,6 +6,7 @@ let cmsDraftSeasonText = null;
 let cmsPublishedSeason = null;
 let cmsDraftSeason = null;
 let cmsSeasonText = {seasonRange:"",seasonDates:"v sezóně",seasonStartNote:""};
+let cmsMinimumNights = 5;
 const cmsSeasonKeys = new Set(["season_range","season_h2","may_note"]);
 
 function cmsSeasonLabels(settings) {
@@ -22,6 +23,7 @@ t = function(key, vars) {
   const lang = cmsPreviewLanguage || getLang();
   let value = cmsPublicContent?.[lang]?.[key] ?? I18N[lang]?.[key] ?? I18N.cs[key] ?? ({fact_beach_value:'650 m',fact_size_value:'23 m²',fact_tavern_value:'80 m',fact_price_value:'45–55 €'})[key];
   if (typeof value !== "string") return cmsOriginalT(key, vars);
+  if(key==="meta_nights_b") vars={...vars,minNights:cmsDraftSeason?.minNights??cmsMinimumNights};
   if(cmsSeasonKeys.has(key)) vars={...vars,...(cmsDraftSeasonText||cmsSeasonText)};
   if(vars) for(const [k,v] of Object.entries(vars)) value=value.replaceAll("{"+k+"}",String(v));
   return value;
@@ -38,6 +40,8 @@ const cmsSeasonReady=typeof bookingCalendarSettings==="function"
     return r.json();
   }).then(config=>{
     if(!config.calendar?.seasonStart||!config.calendar?.seasonEnd) throw Error("Calendar season unavailable");
+    const minimum=config.calendar.minNights;
+    if(Number.isInteger(minimum)&&minimum>=1&&minimum<=366)cmsMinimumNights=minimum;
     cmsPublishedSeason=bookingCalendarSettings(config.calendar);
     cmsSeasonText=cmsSeasonLabels(cmsPublishedSeason);
   }).catch(e=>console.warn("CMS season fallback",e))
@@ -123,7 +127,7 @@ function cmsApplyContent(){
 }
 window.cmsPreview = function(data,lang,season){
   if(typeof bookingCalendarSettings==="function"){
-    cmsDraftSeason=season?bookingCalendarSettings(season):null;
+    cmsDraftSeason=season?{...bookingCalendarSettings(season),minNights:season.minNights}:null;
     cmsDraftSeasonText=cmsDraftSeason?cmsSeasonLabels(cmsDraftSeason):null;
   }
   cmsPublicContent=data;

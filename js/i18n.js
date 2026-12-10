@@ -20,7 +20,7 @@ const I18N = {
     "meta_season": "sezóna",
     "meta_nights": "délku si volíte sami",
     "meta_flights": "přímé lety Ryanair",
-    "meta_nights_b": "od 5 nocí",
+    "meta_nights_b": "Minimum nocí: {minNights}",
     "meta_flights_b": "Praha → Korfu",
     "fact_beach": "písečná pláž Santa Barbara",
     "fact_size": "každé studio pro dvě osoby",
@@ -174,7 +174,7 @@ const I18N = {
     "title_book": "Vybrat termín · Filemon a Baucis",
     "book_eye": "Rezervace",
     "book_h1": "Vyberte studio a volné dny.",
-    "book_lead": "Klikněte pouze na den příjezdu a potom na den odjezdu v řádku svého studia. Dny mezi nimi se označí automaticky. Poptat můžete i obě studia. Minimum je 5 nocí.",
+    "book_lead": "Klikněte pouze na den příjezdu a potom na den odjezdu v řádku svého studia. Dny mezi nimi se označí automaticky. Poptat můžete i obě studia. Minimální počet nocí je {minNights}.",
     "year": "Rok",
     "free": "volno",
     "busy": "obsazeno – schváleno",
@@ -269,6 +269,7 @@ function getLang() { return "cs"; }
 function t(key, vars) {
   const pack = I18N[getLang()] || I18N.cs;
   let s = pack[key] ?? I18N.cs[key] ?? key;
+  if(key==="book_lead") vars={minNights:5,...vars};
   if (vars) {
     Object.keys(vars).forEach((k) => {
       s = s.replaceAll("{" + k + "}", vars[k]);

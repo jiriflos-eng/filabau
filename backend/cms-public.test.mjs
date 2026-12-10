@@ -75,6 +75,9 @@ test('home and price copy derive their date formats from the calendar config in 
   assert.equal(ctx.t('season_range'),'1. 6. – 10. 9.');
   assert.equal(ctx.t('season_h2'),'Přijeďte od 1. června do 10. září!');
   assert.equal(ctx.t('may_note'),'(sezóna od 1. 6.)');
+  vm.runInContext('window.cmsPreview({cs:{meta_nights_b:"Minimum nocí: {minNights}"}},"cs",{seasonStart:"06-01",seasonEnd:"09-10",minNights:7})',ctx);
+  assert.equal(ctx.t('meta_nights_b'),'Minimum nocí: 7');
+  assert.match(ctx.t('book_lead',{minNights:7}),/Minimální počet nocí je 7/);
  }
 });
 test('the public season year rolls over at midnight in Corfu after the configured end',()=>{
