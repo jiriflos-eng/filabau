@@ -50,31 +50,55 @@ function loadSeason(){
   seasonForm.hidden=!draft.season;
   $("cms-season-note").textContent=draft.season?"":"Nastavení sezóny zatím není v publikačním API dostupné.";
   if(!draft.season)return;
-  for(const [id,key] of [["cms-season-start","seasonStart"],["cms-season-end","seasonEnd"]]){
+  for(const [date,key] of [["start","seasonStart"],["end","seasonEnd"]]){
     const [month,day]=draft.season[key].split("-").map(Number);
-    $(id).value=day+". "+month+".";
+    $(`cms-season-${date}-month`).value=month;
+    $(`cms-season-${date}-day`).value=day;
+    updateSeasonDayLimit(date);
   }
 }
-function seasonInput(id){
-  const parts=/^(\d{1,2})\.\s*(\d{1,2})\.?$/.exec($(id).value.trim());
-  if(!parts)throw Error("Datum zadejte jako den a měsíc, například 20. 4.");
-  return parts[2].padStart(2,"0")+"-"+parts[1].padStart(2,"0");
+function updateSeasonDayLimit(date){
+  const month=$(`cms-season-${date}-month`);
+  const day=$(`cms-season-${date}-day`);
+  if(!month.value||!month.validity.valid)return;
+  // A recurring season must use dates that exist in every year.
+  const maximum=new Date(Date.UTC(2001,month.valueAsNumber,0)).getUTCDate();
+  day.max=String(maximum);
+  if(day.valueAsNumber>maximum)day.value=maximum;
+}
+function seasonInput(date){
+  const month=$(`cms-season-${date}-month`).valueAsNumber;
+  const day=$(`cms-season-${date}-day`).valueAsNumber;
+  return String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
 }
 if(seasonForm){
-  seasonForm.oninput=()=>{seasonInputDirty=true;sync();};
+  seasonForm.oninput=e=>{
+    const date=e.target.closest("[data-season-date]")?.dataset.seasonDate;
+    if(date&&e.target.id.endsWith("-month"))updateSeasonDayLimit(date);
+    seasonInputDirty=true;sync();
+  };
+  seasonForm.onclick=e=>{
+    const button=e.target.closest("button[data-season-step]");
+    if(!button||busy)return;
+    const input=$(button.getAttribute("aria-controls"));
+    const direction=Number(button.dataset.seasonStep);
+    const current=Number.isFinite(input.valueAsNumber)?Math.trunc(input.valueAsNumber):0;
+    input.value=Math.min(Number(input.max),Math.max(Number(input.min),current+direction));
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  };
   seasonForm.onsubmit=e=>{
     e.preventDefault();
     if(busy||!draft?.season)return;
     try{
-      const seasonStart=seasonInput("cms-season-start"),seasonEnd=seasonInput("cms-season-end");
+      const seasonStart=seasonInput("start"),seasonEnd=seasonInput("end");
       bookingCalendarSettings({seasonStart,seasonEnd});
       if(draft.season.seasonStart!==seasonStart||draft.season.seasonEnd!==seasonEnd){
         draft.season={seasonStart,seasonEnd};seasonDirty=true;changed();
       }
       seasonInputDirty=false;sync();previewApply();
       $("cms-season-note").textContent="Rozsah je připravený. Náhled úvodní stránky a ceníku najdete v záložce Texty stránek. Uloží ho tlačítko Publikovat změny.";
-    }catch(error){
-      $("cms-season-note").textContent=error.message.startsWith("Datum")?error.message:"Zadejte platná data. Začátek sezóny musí předcházet konci.";
+    }catch(_){
+      $("cms-season-note").textContent="Zadejte platná data. Začátek sezóny musí předcházet konci.";
     }
   };
 }

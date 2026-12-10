@@ -26,3 +26,12 @@
 .cms-photo{background:#fffcf7;border:1px solid #ddd5c7;border-radius:15px;overflow:hidden;min-width:0;display:flex;flex-direction:column}.cms-photo.is-hidden{opacity:.65}.cms-photo img{width:100%;height:160px;object-fit:cover;background:#e8dfd2}.cms-photo-body{padding:12px;display:grid;gap:9px;flex:1}.cms-photo-body textarea{font-size:.85rem;min-height:64px}.cms-photo-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.cms-photo-actions button{font:500 .78rem Outfit,system-ui,sans-serif;padding:6px 9px;background:transparent;border:1px solid #b6c2bc;color:#123a46;border-radius:8px;cursor:pointer}.cms-photo-actions button.remove{color:#9b3f29}.cms-photo-body select{font-size:.8rem;padding:6px}.cms-photo-meta{font-size:.75rem;color:#5c6a70;overflow-wrap:anywhere}
 #cms-login-error{color:#b2442e}
 @media(max-width:850px){.cms-workspace{grid-template-columns:1fr}.cms-editor{grid-row:1}.cms-controls .cms-check{margin-left:0}#cms-preview{height:65vh}.cms-photo-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+
+.cms-season-date { display:flex; gap:8px; margin:0; padding:6px 10px 10px; min-width:0; border:1px solid #d9d4c7; border-radius:12px; }
+.cms-season-date legend { padding:0 4px; font-size:.9rem; font-weight:650; }
+.cms-season-date .cms-season-stepper { display:grid; gap:4px; width:4.25rem; }
+.cms-season-date .cms-season-stepper label { min-width:0; text-align:center; }
+.cms-season-stepper button { min-height:32px; border:1px solid #c8cfc9; border-radius:8px; background:#f0e6d6; color:#123a46; cursor:pointer; }
+.cms-season-stepper input[type=number] { appearance:textfield; text-align:center; padding-inline:4px; }
+.cms-season-stepper input::-webkit-inner-spin-button,.cms-season-stepper input::-webkit-outer-spin-button { appearance:none; margin:0; }
+#cms-season-form { align-items:end; }

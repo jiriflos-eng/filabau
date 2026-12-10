@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Redakce webu · Filemon a Baucis</title>
-<link rel="icon" href="favicon.svg?v=logo-transparent-4"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,480;9..144,600&family=Outfit:wght@360;500;650&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=logo-spin-1"><link rel="stylesheet" href="css/cms-admin.css?v=text-width-1"></head>
+<link rel="icon" href="favicon.svg?v=logo-transparent-4"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,480;9..144,600&family=Outfit:wght@360;500;650&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=logo-spin-1"><link rel="stylesheet" href="css/cms-admin.css?v=season-controls-1"></head>
 <body class="cms-admin"><header class="cms-top"><a href="index.html" class="cms-brand">Filemon a Baucis <small>Redakce webu</small></a><nav><a href="admin.html">Rezervace</a><a href="index.html">Veřejný web</a></nav></header>
 <main class="cms-main">
 <section id="cms-login" class="cms-login"><p class="eyebrow">Správa obsahu</p><h1>Redakční režim</h1><p>Přihlaste se stejným serverovým heslem jako do administrace rezervací.</p><form id="cms-login-form"><label for="cms-password">Heslo správce</label><input type="password" id="cms-password" autocomplete="current-password" required><button class="btn btn-sea">Přihlásit se</button></form><p id="cms-login-error" role="alert"></p></section>
@@ -15,11 +15,39 @@
 <h2 id="cms-calendar-title">Termín sezóny</h2>
 <p>Zadejte den a měsíc. Stejný rozsah platí každý rok a promítne se do rezervačního kalendáře, úvodní stránky a ceníku.</p>
 <form id="cms-season-form" class="cms-controls" hidden>
-<label>Začátek sezóny<input id="cms-season-start" type="text" required maxlength="10" placeholder="20. 4." /></label>
-<label>Konec sezóny<input id="cms-season-end" type="text" required maxlength="10" placeholder="15. 10." /></label>
+<fieldset class="cms-season-date" data-season-date="start">
+  <legend>Začátek sezóny</legend>
+  <div class="cms-season-stepper">
+    <label for="cms-season-start-day">Den</label>
+    <button type="button" data-season-step="1" aria-controls="cms-season-start-day" aria-label="Zvýšit den začátku sezóny">▲</button>
+    <input id="cms-season-start-day" type="number" inputmode="numeric" min="1" max="31" step="1" required />
+    <button type="button" data-season-step="-1" aria-controls="cms-season-start-day" aria-label="Snížit den začátku sezóny">▼</button>
+  </div>
+  <div class="cms-season-stepper">
+    <label for="cms-season-start-month">Měsíc</label>
+    <button type="button" data-season-step="1" aria-controls="cms-season-start-month" aria-label="Zvýšit měsíc začátku sezóny">▲</button>
+    <input id="cms-season-start-month" type="number" inputmode="numeric" min="1" max="12" step="1" required />
+    <button type="button" data-season-step="-1" aria-controls="cms-season-start-month" aria-label="Snížit měsíc začátku sezóny">▼</button>
+  </div>
+</fieldset>
+<fieldset class="cms-season-date" data-season-date="end">
+  <legend>Konec sezóny</legend>
+  <div class="cms-season-stepper">
+    <label for="cms-season-end-day">Den</label>
+    <button type="button" data-season-step="1" aria-controls="cms-season-end-day" aria-label="Zvýšit den konce sezóny">▲</button>
+    <input id="cms-season-end-day" type="number" inputmode="numeric" min="1" max="31" step="1" required />
+    <button type="button" data-season-step="-1" aria-controls="cms-season-end-day" aria-label="Snížit den konce sezóny">▼</button>
+  </div>
+  <div class="cms-season-stepper">
+    <label for="cms-season-end-month">Měsíc</label>
+    <button type="button" data-season-step="1" aria-controls="cms-season-end-month" aria-label="Zvýšit měsíc konce sezóny">▲</button>
+    <input id="cms-season-end-month" type="number" inputmode="numeric" min="1" max="12" step="1" required />
+    <button type="button" data-season-step="-1" aria-controls="cms-season-end-month" aria-label="Snížit měsíc konce sezóny">▼</button>
+  </div>
+</fieldset>
 <button class="btn btn-sea" type="submit">Použít v náhledu</button>
 </form>
 <p id="cms-season-note" role="status" aria-live="polite"></p>
 </section>
 </div></main>
-<script src="js/calendar-range.js"></script><script src="js/cms-admin.js?v=calendar-season-1"></script></body></html>
+<script src="js/calendar-range.js"></script><script src="js/cms-admin.js?v=season-controls-1"></script></body></html>
