@@ -44,3 +44,33 @@ test('an older CMS language selection cannot switch public preview out of Czech'
  assert.equal(vm.runInContext('t("nav_home")',ctx),'Úvod');
  assert.equal(vm.runInContext('document.documentElement.lang',ctx),'cs');
 });
+test('home and price copy derive their date formats from the calendar config in public and preview',async()=>{
+ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+ const content=JSON.parse(read('../data/content.json'));
+ const config=JSON.parse(read('../data/config.json'));
+ for(const [calendar,expected] of [
+  [config.calendar,['20. 4. – 15. 10.','od 20. dubna do 15. října','(sezóna od 20. 4.)']],
+  [{seasonStart:'05-01',seasonEnd:'09-30'},['1. 5. – 30. 9.','od 1. května do 30. září','(sezóna od 1. 5.)']],
+  [{seasonStart:'04-31',seasonEnd:'09-30'},['','v sezóně','']]
+ ]){
+  const ctx=vm.createContext({
+   console:{warn(){}},window:{},document:{documentElement:{},addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]},
+   fetch:async path=>({ok:true,json:async()=>path==='data/config.json'?{calendar}:path==='data/content.json'?content:{}})
+  });
+  vm.runInContext(read('../js/i18n.js'),ctx);
+  vm.runInContext(read('../js/calendar-range.js'),ctx);
+  vm.runInContext(source,ctx);
+  await ctx.window.cmsContentReady;
+  const verify=()=>{
+   assert.equal(ctx.t('season_range'),expected[0]);
+   assert.equal(ctx.t('season_h2'),`Ubytování ${expected[1]}. Ryanair létá z Prahy celou sezónu.`);
+   assert.equal(ctx.t('may_note'),expected[2]);
+  };
+  verify();
+  vm.runInContext('window.cmsPreview({cs:{season_h2:"Ubytování {seasonDates}. Ryanair létá z Prahy celou sezónu.",may_note:"{seasonStartNote}"}},"cs")',ctx);
+  verify();
+  vm.runInContext('window.cmsPreview({cs:{season_h2:"Přijeďte {seasonDates}!",may_note:"Termín {seasonStartNote}"}},"cs")',ctx);
+  assert.equal(ctx.t('season_h2'),`Přijeďte ${expected[1]}!`);
+  assert.equal(ctx.t('may_note'),`Termín ${expected[2]}`);
+ }
+});

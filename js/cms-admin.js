@@ -165,6 +165,10 @@ function loadText(){
     $("cms-value").value=selectedKey?draft.content.cs[selectedKey]||"":"";
     $("cms-key-note").textContent=selectedKey==="studio_equipment_extra"?"Každý řádek vytvoří jednu další položku. Smazáním řádku ji odeberete.":/^eq\d+$/.test(selectedKey)?"Smazáním textu položku skryjete. Doplněním textu ji obnovíte.":selectedKey?"Klíč: "+selectedKey:"";
   }
+  if(selectedKey==="season_h2"||selectedKey==="may_note"){
+    const marker=selectedKey==="season_h2"?"{seasonDates}":"{seasonStartNote}";
+    $("cms-key-note").textContent="Text můžete upravit. Značka "+marker+" doplní termín z kalendáře.";
+  }
   textDirty=false;sync();resizePreview();
 }
 $("cms-value").oninput=()=>{textDirty=true;sync();};

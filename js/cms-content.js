@@ -2,10 +2,24 @@
 let cmsPublicContent = null;
 let cmsPreviewLanguage = null;
 const cmsOriginalT = t;
+let cmsSeasonText = {seasonRange:"",seasonDates:"v sezóně",seasonStartNote:""};
+const cmsSeasonKeys = new Set(["season_range","season_h2","may_note"]);
+
+function cmsSeasonLabels(settings) {
+  const {startMonth,startDay,endMonth,endDay}=bookingEffectiveSeason(settings);
+  const longDate=new Intl.DateTimeFormat("cs-CZ",{day:"numeric",month:"long",timeZone:"UTC"});
+  const formatLong=(month,day)=>longDate.format(new Date(Date.UTC(2001,month-1,day)));
+  return {
+    seasonRange:`${startDay}. ${startMonth}. – ${endDay}. ${endMonth}.`,
+    seasonDates:`od ${formatLong(startMonth,startDay)} do ${formatLong(endMonth,endDay)}`,
+    seasonStartNote:`(sezóna od ${startDay}. ${startMonth}.)`
+  };
+}
 t = function(key, vars) {
   const lang = cmsPreviewLanguage || getLang();
   let value = cmsPublicContent?.[lang]?.[key] ?? I18N[lang]?.[key] ?? I18N.cs[key] ?? ({fact_beach_value:'650 m',fact_size_value:'23 m²',fact_tavern_value:'80 m',fact_price_value:'45–55 €'})[key];
   if (typeof value !== "string") return cmsOriginalT(key, vars);
+  if(cmsSeasonKeys.has(key)) vars={...vars,...cmsSeasonText};
   if(vars) for(const [k,v] of Object.entries(vars)) value=value.replaceAll("{"+k+"}",String(v));
   return value;
 };
@@ -15,7 +29,16 @@ const cmsContentReady = fetch("data/content.json",{cache:"no-store"}).then(r=>{
 }).then(data=>{cmsPublicContent=data;}).catch(e=>console.warn("CMS content fallback",e));
 let cmsImages={},cmsImageUploads={};
 const cmsImagesReady=fetch("data/images.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(d=>{cmsImages=d;}).catch(()=>{});
-window.cmsContentReady=Promise.all([cmsContentReady,cmsImagesReady]);
+const cmsSeasonReady=typeof bookingCalendarSettings==="function"
+  ? fetch("data/config.json",{cache:"no-store"}).then(r=>{
+    if(!r.ok) throw Error("Calendar configuration unavailable");
+    return r.json();
+  }).then(config=>{
+    if(!config.calendar?.seasonStart||!config.calendar?.seasonEnd) throw Error("Calendar season unavailable");
+    cmsSeasonText=cmsSeasonLabels(bookingCalendarSettings(config.calendar));
+  }).catch(e=>console.warn("CMS season fallback",e))
+  : Promise.resolve();
+window.cmsContentReady=Promise.all([cmsContentReady,cmsImagesReady,cmsSeasonReady]);
 // Keep editorial photographs at or below their source resolution.
 function cmsPhotoMaxWidth(width, height, fit, ratio = 4 / 3) {
   return fit === "contain" ? Math.max(width, height * ratio) : Math.min(width, height * ratio);
