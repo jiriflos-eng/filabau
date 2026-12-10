@@ -19,8 +19,8 @@
   },
   "calendar": {
     "displayMode": "name",
-    "seasonStart": "04-20",
-    "seasonEnd": "10-15",
+    "seasonStart": "04-21",
+    "seasonEnd": "10-14",
     "hidePastDays": true,
     "seasonsToShow": 2
   }
