@@ -47,9 +47,8 @@ test('an older CMS language selection cannot switch public preview out of Czech'
 test('home and price copy derive their date formats from the calendar config in public and preview',async()=>{
  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
  const content=JSON.parse(read('../data/content.json'));
- const config=JSON.parse(read('../data/config.json'));
  for(const [calendar,expected] of [
-  [config.calendar,['20. 4. – 15. 10.','od 20. dubna do 15. října','(sezóna od 20. 4.)']],
+  [{seasonStart:'04-20',seasonEnd:'10-15'},['20. 4. – 15. 10.','od 20. dubna do 15. října','(sezóna od 20. 4.)']],
   [{seasonStart:'05-01',seasonEnd:'09-30'},['1. 5. – 30. 9.','od 1. května do 30. září','(sezóna od 1. 5.)']],
   [{seasonStart:'04-31',seasonEnd:'09-30'},['','v sezóně','']]
  ]){
@@ -86,4 +85,32 @@ test('the public season year rolls over at midnight in Corfu after the configure
  assert.equal(year("10-15","2027-10-15T21:00:00Z"),2028);
  assert.equal(year("10-25","2027-10-15T21:00:00Z"),2027);
  assert.equal(year("10-25","2027-10-25T21:00:00Z"),2028);
+});
+test('CMS confirms deployment only when public files match the GitHub revisions',async()=>{
+ const {createHash,webcrypto}=await import('node:crypto');
+ const js=readFileSync(new URL('../js/cms-admin.js',import.meta.url),'utf8');
+ const start=js.indexOf('const deploymentStatus=');
+ const end=js.indexOf('$("cms-publish").onclick=',start);
+ const controls={'cms-deployment-state':{},'cms-deployment-retry':{}};
+ const body=Buffer.from('{"calendar":{"seasonStart":"04-21"}}\n');
+ const sha=createHash('sha1').update(`blob ${body.length}\0`).update(body).digest('hex');
+ let published=false,time=0;
+ const ctx=vm.createContext({
+  $:id=>controls[id],crypto:webcrypto,TextEncoder,AbortSignal,
+  Date:{now:()=>time},setTimeout:resolve=>{time+=120000;resolve();},
+  fetch:async url=>{
+   assert.match(url,/^data\/config\.json\?deploy=abcd123-/);
+   return new Response(published?body:'old version');
+  }
+ });
+ vm.runInContext(js.slice(start,end),ctx);
+ const check=vm.runInContext('deploymentCheck={commit:"abcd123",files:[["data/config.json",'+JSON.stringify(sha)+']]};checkDeployment(deploymentCheck)',ctx);
+ assert.match(controls['cms-deployment-state'].textContent,/Čekám na nasazení/);
+ await check;
+ assert.match(controls['cms-deployment-state'].textContent,/nasazení zatím nepotvrzeno/);
+ assert.equal(controls['cms-deployment-retry'].hidden,false);
+ published=true;
+ await vm.runInContext('checkDeployment(deploymentCheck)',ctx);
+ assert.match(controls['cms-deployment-state'].textContent,/Změny jsou vidět na veřejném webu/);
+ assert.equal(controls['cms-deployment-retry'].hidden,true);
 });

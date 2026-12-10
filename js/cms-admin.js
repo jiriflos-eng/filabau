@@ -294,11 +294,69 @@ async function addFiles(files,album,replaceIndex){
   pruneUploads();changed();renderGallery();
  }catch(e){status("Fotografie nebyly přidány: "+e.message);}finally{photoBusy=false;sync();}
 }
+const deploymentStatus=$("cms-deployment-state");
+const deploymentRetry=$("cms-deployment-retry");
+let deploymentCheck;
+
+async function publicGitBlobSha(path,commit){
+  const response=await fetch(path+"?deploy="+encodeURIComponent(commit)+"-"+Date.now(),{
+    cache:"no-store",signal:AbortSignal.timeout(8000)
+  });
+  if(!response.ok)throw Error("Public file unavailable");
+  return gitBlobSha(new Uint8Array(await response.arrayBuffer()));
+}
+async function gitBlobSha(bytes){
+  const header=new TextEncoder().encode(`blob ${bytes.length}\0`);
+  const blob=new Uint8Array(header.length+bytes.length);
+  blob.set(header);blob.set(bytes,header.length);
+  const digest=new Uint8Array(await crypto.subtle.digest("SHA-1",blob));
+  return Array.from(digest,byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+async function checkDeployment(check){
+  const commit=check.commit;
+  const short=commit.slice(0,7);
+  deploymentStatus.hidden=false;
+  deploymentRetry.hidden=true;
+  deploymentStatus.textContent=`Uloženo na GitHubu (${short}). Čekám na nasazení…`;
+  const deadline=Date.now()+120000;
+  do{
+    try{
+      const matches=await Promise.all(check.files.map(async ([path,sha])=>
+        (await publicGitBlobSha(path,commit))===await sha
+      ));
+      if(deploymentCheck!==check)return;
+      if(matches.every(Boolean)){
+        deploymentStatus.textContent=`Změny jsou vidět na veřejném webu (${short}).`;
+        return;
+      }
+    }catch(_){
+      if(deploymentCheck!==check)return;
+    }
+    await new Promise(resolve=>setTimeout(resolve,5000));
+  }while(deploymentCheck===check&&Date.now()<deadline);
+
+  if(deploymentCheck!==check)return;
+  deploymentStatus.textContent=`Změny jsou uložené (${short}), nasazení zatím nepotvrzeno.`;
+  deploymentRetry.hidden=false;
+}
+function watchDeployment(result,newPhotos){
+  if(!deploymentStatus||!deploymentRetry)return;
+  const files=Object.entries(result.revision)
+    .filter(([name])=>["content","photos","images","config"].includes(name))
+    .map(([name,sha])=>["data/"+name+".json",sha]);
+  for(const [path,base64] of newPhotos){
+    files.push([path,gitBlobSha(Uint8Array.from(atob(base64),char=>char.charCodeAt(0)))]);
+  }
+  deploymentCheck={commit:result.commit,files};
+  void checkDeployment(deploymentCheck);
+}
+if(deploymentRetry)deploymentRetry.onclick=()=>void checkDeployment(deploymentCheck);
+
 $("cms-publish").onclick=async()=>{
  if(!dirty||busy||photoBusy||textDirty||seasonInputDirty)return;
  if(!confirm("Publikovat všechny připravené změny textů, cen, galerie a nastavení sezóny na GitHub?"))return;
  busy=true;sync();status("Publikuji změny…");
- try{const result=await call("PUT",{revision:draft.revision,content:draft.content,photos:draft.photos,...(draft.images?{images:draft.images}:{}),...(seasonDirty?{season:draft.season}:{}),uploads:[...uploads].map(([path,base64])=>({path,base64}))});if(!result.published)throw Error("Zápis nebyl potvrzen.");draft.revision=result.revision;if(result.season)draft.season=result.season;loadSeason();dirty=false;uploads.clear();status("Publikováno na GitHubu ("+result.commit.slice(0,7)+"). Veřejný web se aktualizuje po nasazení GitHub Pages.");renderGallery();previewApply();}
+ try{const result=await call("PUT",{revision:draft.revision,content:draft.content,photos:draft.photos,...(draft.images?{images:draft.images}:{}),...(seasonDirty?{season:draft.season}:{}),uploads:[...uploads].map(([path,base64])=>({path,base64}))});if(!result.published)throw Error("Zápis nebyl potvrzen.");draft.revision=result.revision;if(result.season)draft.season=result.season;loadSeason();dirty=false;watchDeployment(result,uploads);uploads.clear();status("Publikace uložena.");renderGallery();previewApply();}
  catch(e){status("Publikace nebyla potvrzena: "+e.message+" Koncept ponechán.");}
  finally{busy=false;sync();}
 };
