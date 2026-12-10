@@ -392,7 +392,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
   document.getElementById("booking-legend").hidden=!centralBookings() && !DATA.stays.some(s=>s.status==="pending");
-  YEAR = publicCalendarYears(DATA)[0] ?? seasonYear();
+  const years=publicCalendarYears(DATA);
+  const activeYear=DATA.calendarSettings?bookingSeasonYear(DATA.calendarSettings):seasonYear();
+  YEAR=years.includes(activeYear)?activeYear:(years[0]??activeYear);
+  fillSeasonYears(YEAR);
   if (INQUIRY_DELIVERY) {
     const phone = document.getElementById("delivery-phone");
     phone.textContent = "+" + INQUIRY_DELIVERY.whatsapp.phone;

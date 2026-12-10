@@ -23,6 +23,9 @@ function bookingCalendarWindows(settings,today=bookingToday()){
   }
   return windows;
 }
+function bookingSeasonYear(settings,now=new Date()){
+  return bookingCalendarWindows({...settings,hidePastDays:true,seasonsToShow:1},bookingToday(now))[0].year;
+}
 function bookingEffectiveSeason(settings){
   const [startMonth,startDay]=settings.seasonStart.split("-").map(Number);
   const [endMonth,endDay]=settings.seasonEnd.split("-").map(Number);

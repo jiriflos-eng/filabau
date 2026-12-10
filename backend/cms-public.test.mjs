@@ -78,3 +78,12 @@ test('home and price copy derive their date formats from the calendar config in 
   assert.equal(ctx.t('may_note'),'(sezóna od 1. 6.)');
  }
 });
+test('the public season year rolls over at midnight in Corfu after the configured end',()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(readFileSync(new URL('../js/calendar-range.js',import.meta.url),'utf8'),ctx);
+ const year=(end,iso)=>vm.runInContext(`bookingSeasonYear({seasonStart:"04-20",seasonEnd:"${end}"},new Date("${iso}"))`,ctx);
+ assert.equal(year("10-15","2027-10-15T20:59:59Z"),2027);
+ assert.equal(year("10-15","2027-10-15T21:00:00Z"),2028);
+ assert.equal(year("10-25","2027-10-15T21:00:00Z"),2027);
+ assert.equal(year("10-25","2027-10-25T21:00:00Z"),2028);
+});

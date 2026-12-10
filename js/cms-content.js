@@ -3,6 +3,8 @@ let cmsPublicContent = null;
 let cmsPreviewLanguage = null;
 const cmsOriginalT = t;
 let cmsDraftSeasonText = null;
+let cmsPublishedSeason = null;
+let cmsDraftSeason = null;
 let cmsSeasonText = {seasonRange:"",seasonDates:"v sezóně",seasonStartNote:""};
 const cmsSeasonKeys = new Set(["season_range","season_h2","may_note"]);
 
@@ -36,7 +38,8 @@ const cmsSeasonReady=typeof bookingCalendarSettings==="function"
     return r.json();
   }).then(config=>{
     if(!config.calendar?.seasonStart||!config.calendar?.seasonEnd) throw Error("Calendar season unavailable");
-    cmsSeasonText=cmsSeasonLabels(bookingCalendarSettings(config.calendar));
+    cmsPublishedSeason=bookingCalendarSettings(config.calendar);
+    cmsSeasonText=cmsSeasonLabels(cmsPublishedSeason);
   }).catch(e=>console.warn("CMS season fallback",e))
   : Promise.resolve();
 window.cmsContentReady=Promise.all([cmsContentReady,cmsImagesReady,cmsSeasonReady]);
@@ -109,6 +112,8 @@ function cmsApplyLayouts(){
 }
 function cmsApplyContent(){
   applyI18n();
+  const season=cmsDraftSeason||cmsPublishedSeason;
+  if(season&&typeof fillSeasonYears==="function")fillSeasonYears(bookingSeasonYear(season));
   cmsApplyPrices();
   cmsApplyImages();
   cmsApplyLayouts();
@@ -118,7 +123,8 @@ function cmsApplyContent(){
 }
 window.cmsPreview = function(data,lang,season){
   if(typeof bookingCalendarSettings==="function"){
-    cmsDraftSeasonText=season?cmsSeasonLabels(bookingCalendarSettings(season)):null;
+    cmsDraftSeason=season?bookingCalendarSettings(season):null;
+    cmsDraftSeasonText=cmsDraftSeason?cmsSeasonLabels(cmsDraftSeason):null;
   }
   cmsPublicContent=data;
   cmsPreviewLanguage="cs";

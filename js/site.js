@@ -124,8 +124,8 @@ function seasonYears() {
   return [y, y + 1];
 }
 
-function fillSeasonYears() {
-  const y = String(seasonYear());
+function fillSeasonYears(year=seasonYear()) {
+  const y = String(year);
   document.querySelectorAll(".season-year").forEach((el) => {
     el.textContent = y;
   });
