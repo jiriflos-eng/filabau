@@ -20,7 +20,7 @@
   "calendar": {
     "displayMode": "name",
     "seasonStart": "04-20",
-    "minNights": 3,
+    "minNights": 5,
     "seasonEnd": "10-15",
     "hidePastDays": true,
     "seasonsToShow": 2
