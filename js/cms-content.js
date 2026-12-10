@@ -2,6 +2,7 @@
 let cmsPublicContent = null;
 let cmsPreviewLanguage = null;
 const cmsOriginalT = t;
+let cmsDraftSeasonText = null;
 let cmsSeasonText = {seasonRange:"",seasonDates:"v sezóně",seasonStartNote:""};
 const cmsSeasonKeys = new Set(["season_range","season_h2","may_note"]);
 
@@ -19,14 +20,14 @@ t = function(key, vars) {
   const lang = cmsPreviewLanguage || getLang();
   let value = cmsPublicContent?.[lang]?.[key] ?? I18N[lang]?.[key] ?? I18N.cs[key] ?? ({fact_beach_value:'650 m',fact_size_value:'23 m²',fact_tavern_value:'80 m',fact_price_value:'45–55 €'})[key];
   if (typeof value !== "string") return cmsOriginalT(key, vars);
-  if(cmsSeasonKeys.has(key)) vars={...vars,...cmsSeasonText};
+  if(cmsSeasonKeys.has(key)) vars={...vars,...(cmsDraftSeasonText||cmsSeasonText)};
   if(vars) for(const [k,v] of Object.entries(vars)) value=value.replaceAll("{"+k+"}",String(v));
   return value;
 };
 const cmsContentReady = fetch("data/content.json",{cache:"no-store"}).then(r=>{
   if(!r.ok) throw Error("Content unavailable");
   return r.json();
-}).then(data=>{cmsPublicContent=data;}).catch(e=>console.warn("CMS content fallback",e));
+}).then(data=>{if(!cmsPreviewLanguage)cmsPublicContent=data;}).catch(e=>console.warn("CMS content fallback",e));
 let cmsImages={},cmsImageUploads={};
 const cmsImagesReady=fetch("data/images.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(d=>{cmsImages=d;}).catch(()=>{});
 const cmsSeasonReady=typeof bookingCalendarSettings==="function"
@@ -115,7 +116,10 @@ function cmsApplyContent(){
   document.querySelectorAll("[data-cms-key]").forEach(el=>{el.textContent=t(el.dataset.cmsKey);});
   document.querySelectorAll("[data-cms-meta]").forEach(el=>{el.content=t(el.dataset.cmsMeta);});
 }
-window.cmsPreview = function(data,lang){
+window.cmsPreview = function(data,lang,season){
+  if(typeof bookingCalendarSettings==="function"){
+    cmsDraftSeasonText=season?cmsSeasonLabels(bookingCalendarSettings(season)):null;
+  }
   cmsPublicContent=data;
   cmsPreviewLanguage="cs";
   cmsApplyContent();

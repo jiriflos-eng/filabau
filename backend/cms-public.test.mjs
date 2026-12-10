@@ -72,5 +72,9 @@ test('home and price copy derive their date formats from the calendar config in 
   vm.runInContext('window.cmsPreview({cs:{season_h2:"Přijeďte {seasonDates}!",may_note:"Termín {seasonStartNote}"}},"cs")',ctx);
   assert.equal(ctx.t('season_h2'),`Přijeďte ${expected[1]}!`);
   assert.equal(ctx.t('may_note'),`Termín ${expected[2]}`);
+  vm.runInContext('window.cmsPreview({cs:{season_h2:"Přijeďte {seasonDates}!",may_note:"{seasonStartNote}"}},"cs",{seasonStart:"06-01",seasonEnd:"09-10"})',ctx);
+  assert.equal(ctx.t('season_range'),'1. 6. – 10. 9.');
+  assert.equal(ctx.t('season_h2'),'Přijeďte od 1. června do 10. září!');
+  assert.equal(ctx.t('may_note'),'(sezóna od 1. 6.)');
  }
 });

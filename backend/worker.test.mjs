@@ -65,3 +65,50 @@ test("GitHub-backed booking lifecycle, authenticated encryption and SHA conflict
   assert.ok((await (await call("/calendar")).json()).stays.every(s=>s.name===""));
  }finally{globalThis.fetch=nativeFetch;}
 });
+
+test("CMS publishes season dates without changing other config and rejects stale revisions",async()=>{
+ const languages=["cs","en","de","fr","it","es","pl"];
+ const files={
+  "content.json":Object.fromEntries(languages.map(lang=>[lang,{}])),
+  "images.json":{},
+  "photos.json":{},
+  "config.json":{bookingApi:{url:"https://example.test"},calendar:{displayMode:"name",hidePastDays:false,seasonsToShow:3,seasonStart:"04-20",seasonEnd:"10-15"}}
+ };
+ let pending=[],writes=0;
+ globalThis.fetch=async(url,options)=>{
+  const path=new URL(url).pathname.split("/repos/test/filabau")[1];
+  if(path==="/git/ref/heads/main")return Response.json({object:{sha:"head"}});
+  if(path==="/git/commits/head")return Response.json({tree:{sha:"tree"}});
+  if(path.startsWith("/contents/data/")){
+   const name=path.split("/").at(-1),content=JSON.stringify(files[name]);
+   return Response.json({type:"file",encoding:"base64",sha:content,content:Buffer.from(content).toString("base64")});
+  }
+  if(path==="/git/trees/tree")return Response.json({tree:[]});
+  if(path==="/git/trees"){
+   pending=JSON.parse(options.body).tree;
+   return Response.json({sha:"next-tree"});
+  }
+  if(path==="/git/commits")return Response.json({sha:"next-commit"});
+  assert.equal(path,"/git/refs/heads/main");
+  for(const entry of pending)files[entry.path.split("/").at(-1)]=JSON.parse(entry.content);
+  writes++;
+  return Response.json({});
+ };
+ try{
+  assert.equal((await call("/cms")).status,401);
+  const draft=await (await call("/cms","GET",undefined,true)).json();
+  assert.deepEqual(draft.season,{seasonStart:"04-20",seasonEnd:"10-15"});
+  const payload={...draft,uploads:[]};
+  const save=season=>call("/cms","PUT",{...payload,season},true);
+  assert.equal((await save({seasonStart:"04-31",seasonEnd:"09-20"})).status,400);
+  assert.equal((await save({seasonStart:"10-01",seasonEnd:"09-20"})).status,400);
+  assert.equal(writes,0);
+  const dates={seasonStart:"05-10",seasonEnd:"09-20"};
+  const result=await save(dates);
+  assert.equal(result.status,200);
+  assert.deepEqual((await result.json()).season,dates);
+  assert.deepEqual(files["config.json"],{bookingApi:{url:"https://example.test"},calendar:{displayMode:"name",hidePastDays:false,seasonsToShow:3,...dates}});
+  assert.equal((await save({seasonStart:"05-11",seasonEnd:"09-20"})).status,409);
+  assert.equal(writes,1);
+ }finally{globalThis.fetch=nativeFetch;}
+});

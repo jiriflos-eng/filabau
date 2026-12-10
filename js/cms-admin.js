@@ -7,17 +7,19 @@ const editableKey=k=>k!=="fact_price_value"&&draft&&(priceKey(k)?Object.hasOwn(d
 const nodeKey=el=>el.dataset.cmsPrice?"price:"+el.dataset.cmsPrice:el.dataset.i18n||el.dataset.albumTitle||el.dataset.albumLead;
 const editorSelector="[data-i18n],[data-album-title],[data-album-lead],[data-cms-price]";
 let api="",password="",draft=null,uploads=new Map(),dirty=false,busy=false,selectedKey="",textDirty=false,photoBusy=false,resizePreview=()=>{};
+let seasonDirty=false,seasonInputDirty=false;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const selectOptions=(el,values)=>{el.replaceChildren(...Object.entries(values).map(([v,l])=>new Option(l,v)));};
 selectOptions($("cms-album"),ALBUMS);
 function status(s){$("cms-state").textContent=s;}
 function sync(){
-  $("cms-publish").disabled=!dirty||busy||photoBusy||textDirty;
+  $("cms-publish").disabled=!dirty||busy||photoBusy||textDirty||seasonInputDirty;
   $("cms-reload").disabled=busy||photoBusy;$("cms-logout").disabled=busy||photoBusy;
   $("cms-add-photo").disabled=busy||photoBusy;$("cms-apply-text").disabled=!selectedKey||busy||!textDirty;
   $("cms-app").setAttribute("aria-busy",String(busy||photoBusy));
   $("cms-texts").inert=busy;
   $("cms-gallery").inert=busy||photoBusy;
+  const calendar=$("cms-calendar");if(calendar)calendar.inert=busy;
 }
 function changed(){dirty=true;status("Nezveřejněné změny. Po dokončení klikněte na Publikovat změny.");sync();}
 async function call(method="GET",data){
@@ -29,18 +31,53 @@ async function init(){
   const r=await fetch("data/config.json",{cache:"no-store"});if(!r.ok)throw Error("Konfigurace nedostupná.");
   const c=await r.json();const u=new URL(c.bookingApi?.url);if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash)throw Error("Neplatná adresa API.");api=u.href.replace(/\/+$/,"");
 }
-function clearDraft(next){closeImage();draft=clone(next);draft.content.layout||={};uploads.clear();dirty=false;textDirty=false;selectedKey="";$("cms-key").value="";$("cms-value").value="";$("cms-value").disabled=true;resetPriceEditor();resizePreview(true);status("Načtena aktuální verze z GitHubu.");sync();}
+function clearDraft(next){closeImage();draft=clone(next);draft.content.layout||={};uploads.clear();dirty=false;textDirty=false;selectedKey="";$("cms-key").value="";$("cms-value").value="";$("cms-value").disabled=true;resetPriceEditor();resizePreview(true);status("Načtena aktuální verze z GitHubu.");loadSeason();sync();}
 $("cms-login-form").addEventListener("submit",async e=>{
   e.preventDefault();if(busy)return;busy=true;const button=e.target.querySelector("button");button.disabled=true;$("cms-login-error").textContent="Ověřuji přístup…";
   try{if(!api)await init();password=$("cms-password").value.trim();const data=await call();clearDraft(data);$("cms-password").value="";$("cms-login").hidden=true;$("cms-app").hidden=false;loadPreview();renderGallery();}
   catch(e){password="";$("cms-login-error").textContent="Přihlášení selhalo: "+e.message;}
   finally{busy=false;button.disabled=false;sync();}
 });
-function confirmDiscard(){return (!dirty&&!textDirty)||confirm("Zahodit dosud nepublikované změny?");}
+function confirmDiscard(){return (!dirty&&!textDirty&&!seasonInputDirty)||confirm("Zahodit dosud nepublikované změny?");}
 $("cms-reload").onclick=async()=>{if(busy||!confirmDiscard())return;busy=true;sync();try{clearDraft(await call());loadPreview();renderGallery();}catch(e){status(e.message);}finally{busy=false;sync();}};
 $("cms-logout").onclick=()=>{if(!confirmDiscard())return;password="";draft=null;uploads.clear();dirty=false;textDirty=false;location.reload();};
-window.addEventListener("beforeunload",e=>{if(dirty||textDirty){e.preventDefault();e.returnValue="";}});
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(busy)return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));$("cms-texts").hidden=b.dataset.tab!=="texts";$("cms-gallery").hidden=b.dataset.tab!=="gallery";if(b.dataset.tab==="gallery")renderGallery();});
+window.addEventListener("beforeunload",e=>{if(dirty||textDirty||seasonInputDirty){e.preventDefault();e.returnValue="";}});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(busy)return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));$("cms-texts").hidden=b.dataset.tab!=="texts";$("cms-gallery").hidden=b.dataset.tab!=="gallery";$("cms-calendar").hidden=b.dataset.tab!=="calendar";if(b.dataset.tab==="gallery")renderGallery();});
+const seasonForm=$("cms-season-form");
+function loadSeason(){
+  if(!seasonForm)return;
+  seasonDirty=false;seasonInputDirty=false;
+  seasonForm.hidden=!draft.season;
+  $("cms-season-note").textContent=draft.season?"":"Nastavení sezóny zatím není v publikačním API dostupné.";
+  if(!draft.season)return;
+  for(const [id,key] of [["cms-season-start","seasonStart"],["cms-season-end","seasonEnd"]]){
+    const [month,day]=draft.season[key].split("-").map(Number);
+    $(id).value=day+". "+month+".";
+  }
+}
+function seasonInput(id){
+  const parts=/^(\d{1,2})\.\s*(\d{1,2})\.?$/.exec($(id).value.trim());
+  if(!parts)throw Error("Datum zadejte jako den a měsíc, například 20. 4.");
+  return parts[2].padStart(2,"0")+"-"+parts[1].padStart(2,"0");
+}
+if(seasonForm){
+  seasonForm.oninput=()=>{seasonInputDirty=true;sync();};
+  seasonForm.onsubmit=e=>{
+    e.preventDefault();
+    if(busy||!draft?.season)return;
+    try{
+      const seasonStart=seasonInput("cms-season-start"),seasonEnd=seasonInput("cms-season-end");
+      bookingCalendarSettings({seasonStart,seasonEnd});
+      if(draft.season.seasonStart!==seasonStart||draft.season.seasonEnd!==seasonEnd){
+        draft.season={seasonStart,seasonEnd};seasonDirty=true;changed();
+      }
+      seasonInputDirty=false;sync();previewApply();
+      $("cms-season-note").textContent="Rozsah je připravený. Náhled úvodní stránky a ceníku najdete v záložce Texty stránek. Uloží ho tlačítko Publikovat změny.";
+    }catch(error){
+      $("cms-season-note").textContent=error.message.startsWith("Datum")?error.message:"Zadejte platná data. Začátek sezóny musí předcházet konci.";
+    }
+  };
+}
 function discardText(){if(!textDirty)return true;if(!confirm("Zahodit dosud nepoužitou úpravu textu?"))return false;textDirty=false;sync();return true;}
 const IMAGE_DEFAULTS={"index-1":{"path":"img/pobliz/05.jpg","alt":"Klidná část ostrova","fit":"cover","position":"50% 50%"},"index-2":{"path":"img/unas/17.jpg","alt":"Santa Barbara - průzračná voda","fit":"cover","position":"50% 50%"},"index-3":{"path":"img/filemon/06.jpg","alt":"Studio Filemon","fit":"cover","position":"50% 50%"},"index-4":{"path":"img/baucis/02.jpg","alt":"Studio Baucis","fit":"cover","position":"50% 50%"},"hero-poster":{"path":"img/hero-poster.jpg","alt":"","fit":"cover","position":"50% 50%"},"studia-1":{"path":"img/filemon/06.jpg","alt":"Studio Filemon","fit":"cover","position":"50% 50%"},"studia-2":{"path":"img/baucis/02.jpg","alt":"Studio Baucis","fit":"cover","position":"50% 50%"},"cenik-1":{"path":"img/filemon/06.jpg","alt":"Studio Filemon","fit":"cover","position":"50% 50%"},"info-1":{"path":"img/unas/02.jpg","alt":"Taverna Maltas","fit":"cover","position":"50% 50%"}};
 IMAGE_DEFAULTS["index-5"]={path:"img/unas/10.jpg",alt:"Pláž Santa Barbara s lehátky",fit:"cover",position:"50% 50%"};
@@ -81,7 +118,7 @@ $("cms-page").onchange=()=>{if(!discardText()){$("cms-page").value=page;return;}
 function loadPreview(){resizePreview=()=>{};$("cms-preview").src=page+"?cms=czech-1";}
 function previewApply(){
   const w=$("cms-preview").contentWindow;if(!w||!draft)return;
-  try{w.cmsPreview?.(draft.content,"cs");if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));resizePreview();}catch(e){console.warn("Preview",e);}
+  try{w.cmsPreview?.(draft.content,"cs",draft.season);if(draft.images)w.cmsPreviewImages?.(draft.images,Object.fromEntries(uploads));resizePreview();}catch(e){console.warn("Preview",e);}
 }
 function pageKeys(doc){
   const nodes=[...doc.querySelectorAll(editorSelector)];
@@ -234,10 +271,10 @@ async function addFiles(files,album,replaceIndex){
  }catch(e){status("Fotografie nebyly přidány: "+e.message);}finally{photoBusy=false;sync();}
 }
 $("cms-publish").onclick=async()=>{
- if(!dirty||busy||photoBusy||textDirty)return;
- if(!confirm("Publikovat všechny připravené změny textů, cen a galerie na GitHub?"))return;
+ if(!dirty||busy||photoBusy||textDirty||seasonInputDirty)return;
+ if(!confirm("Publikovat všechny připravené změny textů, cen, galerie a nastavení sezóny na GitHub?"))return;
  busy=true;sync();status("Publikuji změny…");
- try{const result=await call("PUT",{revision:draft.revision,content:draft.content,photos:draft.photos,...(draft.images?{images:draft.images}:{}),uploads:[...uploads].map(([path,base64])=>({path,base64}))});if(!result.published)throw Error("Zápis nebyl potvrzen.");draft.revision=result.revision;dirty=false;uploads.clear();status("Publikováno na GitHubu ("+result.commit.slice(0,7)+"). Veřejný web se aktualizuje po nasazení GitHub Pages.");renderGallery();previewApply();}
+ try{const result=await call("PUT",{revision:draft.revision,content:draft.content,photos:draft.photos,...(draft.images?{images:draft.images}:{}),...(seasonDirty?{season:draft.season}:{}),uploads:[...uploads].map(([path,base64])=>({path,base64}))});if(!result.published)throw Error("Zápis nebyl potvrzen.");draft.revision=result.revision;if(result.season)draft.season=result.season;loadSeason();dirty=false;uploads.clear();status("Publikováno na GitHubu ("+result.commit.slice(0,7)+"). Veřejný web se aktualizuje po nasazení GitHub Pages.");renderGallery();previewApply();}
  catch(e){status("Publikace nebyla potvrzena: "+e.message+" Koncept ponechán.");}
  finally{busy=false;sync();}
 };

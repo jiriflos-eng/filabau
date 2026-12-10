@@ -1,3 +1,5 @@
+import {bookingCalendarSettings} from "./calendar-range.js";
+
 // CMS writes only allowlisted content, gallery metadata and new JPEGs.
 const ALBUMS=["unas","pobliz","opodal","ruzne","filemon","baucis"], LANGS=["cs","en","de","fr","it","es","pl"];
 const SAFE_IMG=/^img\/(?:unas|pobliz|opodal|ruzne|filemon|baucis|pages)\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp|avif)$/i;
@@ -19,8 +21,8 @@ async function fileAt(env,path,ref){
 async function snapshot(env){
   const ref=await gh(env,"/git/ref/heads/"+encodeURIComponent(env.GITHUB_BRANCH));
   const head=ref.object.sha;
-  const [commit,content,photos,images]=await Promise.all([gh(env,"/git/commits/"+head),fileAt(env,"data/content.json",head),fileAt(env,"data/photos.json",head),fileAt(env,"data/images.json",head)]);
-  return {head,tree:commit.tree.sha,content,photos,images};
+  const [commit,content,photos,images,config]=await Promise.all([gh(env,"/git/commits/"+head),fileAt(env,"data/content.json",head),fileAt(env,"data/photos.json",head),fileAt(env,"data/images.json",head),fileAt(env,"data/config.json",head)]);
+  return {head,tree:commit.tree.sha,content,photos,images,config};
 }
 function normalizedPhotos(data){
   return Object.fromEntries(ALBUMS.map(k=>[k,(data[k]||[]).map(x=>{
@@ -65,11 +67,25 @@ function validatePhotos(next,uploads,existing,images){
   if(count>1000||[...added].some(p=>!used.has(p)))return "Příliš mnoho fotografií nebo nepoužitý soubor.";
   return null;
 }
+function revisionOf(s){
+  return {content:s.content.sha,photos:s.photos.sha,images:s.images.sha,config:s.config.sha};
+}
+function seasonOf(config){
+  const {seasonStart,seasonEnd}=bookingCalendarSettings(config.calendar);
+  return {seasonStart,seasonEnd};
+}
 async function publish(env,p){
   if(!p||!p.revision||!Array.isArray(p.uploads))return fail("Neplatný požadavek.");
   for(let attempt=0;attempt<4;attempt++){
     const s=await snapshot(env);
     if(p.revision.content!==s.content.sha||p.revision.photos!==s.photos.sha||p.revision.images!==s.images.sha)return fail("Obsah mezitím změnil jiný správce. Načtěte aktuální verzi.",409);
+    let config;
+    if(Object.hasOwn(p,"season")){
+      if(p.revision.config!==s.config.sha)return fail("Nastavení kalendáře se mezitím změnilo. Načtěte aktuální verzi.",409);
+      if(!sameKeys(p.season,["seasonStart","seasonEnd"])||typeof p.season.seasonStart!=="string"||typeof p.season.seasonEnd!=="string")return fail("Zadejte začátek i konec sezóny.");
+      config={...s.config.data,calendar:{...s.config.data.calendar,...p.season}};
+      try{seasonOf(config);}catch(_){return fail("Zadejte platná data. Začátek sezóny musí předcházet konci.");}
+    }
     if(!validContent(p.content,s.content.data))return fail("Neplatné texty nebo překlady.");
     const tr=await gh(env,"/git/trees/"+s.tree+"?recursive=1");
     if(tr.truncated)throw Error("Repository tree too large");
@@ -78,20 +94,21 @@ async function publish(env,p){
     if(!sameKeys(p.images,Object.keys(s.images.data))||Object.values(p.images).some(x=>!sameKeys(x,["path","alt","fit","position"])||!str(x.alt,500)||!["cover","contain"].includes(x.fit)||!["50% 50%","50% 0%","50% 100%","0% 50%","100% 50%"].includes(x.position)||(!existing.has(x.path)&&!(SAFE_IMG.test(x.path)&&p.uploads.some(u=>u.path===x.path)))))return fail("Neplatné fotografie stránek.");
     const err=validatePhotos(p.photos,p.uploads,existing,p.images);if(err)return fail(err);
     const entries=[{path:"data/images.json",mode:"100644",type:"blob",content:JSON.stringify(p.images,null,2)+"\n"},{path:"data/content.json",mode:"100644",type:"blob",content:JSON.stringify(p.content,null,2)+"\n"},{path:"data/photos.json",mode:"100644",type:"blob",content:JSON.stringify(p.photos,null,2)+"\n"}];
+    if(config)entries.push({path:"data/config.json",mode:"100644",type:"blob",content:JSON.stringify(config,null,2)+"\n"});
     for(const u of p.uploads){const blob=await gh(env,"/git/blobs","POST",{content:u.base64,encoding:"base64"});entries.push({path:u.path,mode:"100644",type:"blob",sha:blob.sha});}
     const tree=await gh(env,"/git/trees","POST",{base_tree:s.tree,tree:entries});
-    const commit=await gh(env,"/git/commits","POST",{message:"Publish editorial content and gallery",tree:tree.sha,parents:[s.head]});
+    const commit=await gh(env,"/git/commits","POST",{message:config?"Publish editorial content and calendar season":"Publish editorial content and gallery",tree:tree.sha,parents:[s.head]});
     try{await gh(env,"/git/refs/heads/"+encodeURIComponent(env.GITHUB_BRANCH),"PATCH",{sha:commit.sha,force:false});}
     catch(e){if([409,422].includes(e.status))continue;throw e;}
     const fresh=await snapshot(env);
-    if(JSON.stringify(fresh.images.data)!==JSON.stringify(p.images)||JSON.stringify(fresh.content.data)!==JSON.stringify(p.content)||JSON.stringify(normalizedPhotos(fresh.photos.data))!==JSON.stringify(p.photos))return fail("Publikováno, ale následovala další změna. Načtěte znovu.",409);
-    return out({published:true,commit:commit.sha,revision:{content:fresh.content.sha,photos:fresh.photos.sha,images:fresh.images.sha}});
+    if((config&&JSON.stringify(fresh.config.data)!==JSON.stringify(config))||JSON.stringify(fresh.images.data)!==JSON.stringify(p.images)||JSON.stringify(fresh.content.data)!==JSON.stringify(p.content)||JSON.stringify(normalizedPhotos(fresh.photos.data))!==JSON.stringify(p.photos))return fail("Publikováno, ale následovala další změna. Načtěte znovu.",409);
+    return out({published:true,commit:commit.sha,season:seasonOf(fresh.config.data),revision:revisionOf(fresh)});
   }
   return fail("Repozitář se opakovaně mění. Zkuste publikaci znovu.",409);
 }
 export async function handleCMS(req,env,adminAllowed){
   if(!await adminAllowed(req,env))return fail("Unauthorized",401);
-  if(req.method==="GET"){const s=await snapshot(env);return out({content:{...s.content.data,layout:s.content.data.layout||{}},photos:normalizedPhotos(s.photos.data),images:s.images.data,revision:{content:s.content.sha,photos:s.photos.sha,images:s.images.sha}});}
+  if(req.method==="GET"){const s=await snapshot(env);return out({content:{...s.content.data,layout:s.content.data.layout||{}},photos:normalizedPhotos(s.photos.data),images:s.images.data,season:seasonOf(s.config.data),revision:revisionOf(s)});}
   if(req.method==="PUT"){
     const raw=await req.text();if(raw.length>4500000)return fail("Příliš velká dávka změn.",413);
     let p;try{p=JSON.parse(raw);}catch(_){return fail("Neplatný JSON.");}
